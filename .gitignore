@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# API Keys
+key.txt
+*.key
+.env
+
+# Output files
+model_outputs/*.txt
+model_outputs/*.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# PDF files (keep sample in model_inputs)
+*.pdf
+!model_inputs/your_document.pdf
+

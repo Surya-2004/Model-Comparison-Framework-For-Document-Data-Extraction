@@ -1,0 +1,7 @@
+# OpenRouter Model Configuration
+# Add 3 model names from OpenRouter (one per line)
+# Example models:
+openai/gpt-3.5-turbo
+anthropic/claude-3-haiku
+google/gemini-pro
+
