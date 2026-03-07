@@ -312,8 +312,15 @@ The system is designed for 3 models. To compare more or fewer, modify:
 - Install Docling: `pip install docling langchain langchain-text-splitters`
 - Or use simple extraction: `python compare_models_enhanced.py doc.pdf simple`
 
+**"402 Payment Required" / Insufficient Credits**
+- System automatically switches to **Demo Mode** with mock evaluations
+- See full comparison output with realistic scores (for testing/demo)
+- Add credits at [openrouter.ai/credits](https://openrouter.ai/credits) to use real judge model
+- Read [DEMO_MODE.md](DEMO_MODE.md) for details
+
 **Judge model fails to parse**
 - Some models may not follow JSON format perfectly
+- System automatically falls back to demo mode with mock data
 - Try a different judge model (Claude or GPT-4 work best)
 
 ## 📚 Available Models
@@ -348,6 +355,7 @@ Visit [openrouter.ai/models](https://openrouter.ai/models) for the complete list
 - **[FEATURES.md](FEATURES.md)** - Complete features overview  
 - **[EVALUATION_CRITERIA.md](EVALUATION_CRITERIA.md)** - 10 criteria explained in detail
 - **[EXTRACTION_METHODS.md](EXTRACTION_METHODS.md)** - Deep dive into extraction methods
+- **[DEMO_MODE.md](DEMO_MODE.md)** - 🆕 Demo mode with mock evaluations (no API credits needed!)
 - **[USAGE_GUIDE.md](USAGE_GUIDE.md)** - Usage examples and tips
 - **[README.md](README.md)** - This file (main reference)
 
