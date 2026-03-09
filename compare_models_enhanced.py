@@ -380,22 +380,25 @@ Provide ONLY the JSON output, no additional text."""
         return generate_mock_evaluations(responses)
 
 
-def print_results_table(evaluations: Dict, extraction_method: str):
-    """Print formatted table of evaluation results."""
+def print_results_table(evaluations: Dict, extraction_method: str, return_str: bool = False) -> Optional[str]:
+    """
+    Print formatted table of evaluation results.
+    If return_str is True, returns the formatted output as a string instead of printing.
+    """
     if not evaluations.get("success"):
-        print("\n❌ ERROR: Judge model failed to evaluate responses")
-        print(f"Error: {evaluations.get('error', 'Unknown error')}")
-        if "raw_output" in evaluations:
-            print("\nRaw judge output:")
-            print(evaluations["raw_output"])
-        return
+        error_msg = f"\n❌ ERROR: Judge model failed to evaluate responses\nError: {evaluations.get('error', 'Unknown error')}"
+        if return_str:
+            return error_msg
+        print(error_msg)
+        return None
     
     evals = evaluations["evaluations"]
+    output = []
     
-    print("\n" + "="*100)
-    print(f"MODEL COMPARISON RESULTS - {extraction_method}")
-    print(f"Judge Model: {evaluations.get('judge_model', 'Unknown')}")
-    print("="*100)
+    output.append("\n" + "="*100)
+    output.append(f"MODEL COMPARISON RESULTS - {extraction_method}")
+    output.append(f"Judge Model: {evaluations.get('judge_model', 'Unknown')}")
+    output.append("="*100)
     
     # Prepare data for detailed scores table
     headers = ["Model"] + [c.replace("_", " ").title() for c in EVALUATION_CRITERIA.keys()] + ["Weighted Total"]
@@ -409,69 +412,332 @@ def print_results_table(evaluations: Dict, extraction_method: str):
         row = [model_name] + [scores[c] for c in EVALUATION_CRITERIA.keys()] + [f"{weighted_total:.2f}"]
         rows.append(row)
     
-    # Print detailed scores table
-    print("\n📊 DETAILED SCORES (0-10 scale per criterion):")
-    print(tabulate(rows, headers=headers, tablefmt="grid", stralign="center", numalign="center"))
+    # Detailed scores table
+    output.append("\n📊 DETAILED SCORES (0-10 scale per criterion):")
+    output.append(tabulate(rows, headers=headers, tablefmt="grid" if not return_str else "github", stralign="center", numalign="center"))
     
-    # Print weights reference
-    print("\n📏 CRITERIA WEIGHTS (Total: 100%):")
+    # Weights reference
+    output.append("\n📏 CRITERIA WEIGHTS (Total: 100%):")
     weight_data = [[c.replace("_", " ").title(), f"{info['weight']}%", info['description']] 
                    for c, info in EVALUATION_CRITERIA.items()]
-    print(tabulate(weight_data, headers=["Criterion", "Weight", "Description"], tablefmt="grid"))
+    output.append(tabulate(weight_data, headers=["Criterion", "Weight", "Description"], tablefmt="grid" if not return_str else "github"))
     
-    # Print ranking
-    print("\n🏆 FINAL RANKING:")
+    # Ranking
+    output.append("\n🏆 FINAL RANKING:")
     sorted_evals = sorted(evals, key=lambda x: x["weighted_total"], reverse=True)
     ranking_data = [
         [i+1, eval_item["model"], f"{eval_item['weighted_total']:.2f}/100"]
         for i, eval_item in enumerate(sorted_evals)
     ]
-    print(tabulate(ranking_data, headers=["Rank", "Model", "Weighted Score"], tablefmt="grid"))
+    output.append(tabulate(ranking_data, headers=["Rank", "Model", "Weighted Score"], tablefmt="grid" if not return_str else "github"))
     
-    # Print feedback
-    print("\n💬 JUDGE FEEDBACK:")
-    print("="*100)
+    # Feedback
+    output.append("\n💬 JUDGE FEEDBACK:")
+    output.append("="*100)
     for eval_item in sorted_evals:
-        print(f"\n🔹 {eval_item['model']} ({eval_item['weighted_total']:.2f}/100)")
-        print(f"   {eval_item['feedback']}")
+        output.append(f"\n🔹 {eval_item['model']} ({eval_item['weighted_total']:.2f}/100)")
+        output.append(f"   {eval_item['feedback']}")
     
-    print("\n" + "="*100)
+    output.append("\n" + "="*100)
+    
+    final_output = "\n".join(output)
+    if return_str:
+        return final_output
+    print(final_output)
+    return None
 
 
-def save_outputs(responses: List[Dict], evaluations: Dict, extraction_method: str, output_dir: str = "model_outputs"):
+def generate_html_report(responses: List[Dict], evaluations: Dict, extraction_method: str, doc_name: str) -> str:
+    """Generate a beautiful, visual HTML report for model comparison."""
+    evals = evaluations["evaluations"]
+    judge_model = evaluations.get("judge_model", "Unknown")
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    
+    # Get sorted rankings
+    sorted_evals = sorted(evals, key=lambda x: x["weighted_total"], reverse=True)
+    
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Comparison: {doc_name}</title>
+    <style>
+        :root {{
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --background: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }}
+        body {{
+            font-family: 'Inter', -apple-system, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--background);
+            margin: 0;
+            padding: 2rem;
+        }}
+        .container {{
+            max-width: 1200px;
+            margin: 0 auto;
+        }}
+        header {{
+            text-align: center;
+            margin-bottom: 3rem;
+        }}
+        h1 {{ margin-bottom: 0.5rem; color: #0f172a; }}
+        .meta {{ color: var(--secondary); font-size: 0.9rem; }}
+        
+        .grid {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }}
+        .card {{
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }}
+        .rank-badge {{
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }}
+        .rank-1 {{ background: #fef3c7; color: #92400e; }}
+        .rank-2 {{ background: #f1f5f9; color: #475569; }}
+        .rank-3 {{ background: #ffedd5; color: #9a3412; }}
+        
+        .score-value {{
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }}
+        .score-label {{ font-size: 0.9rem; color: var(--secondary); }}
+        
+        table {{
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }}
+        th, td {{
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }}
+        th {{ background: #f1f5f9; font-weight: 600; color: #475569; }}
+        
+        .heatmap-cell {{
+            text-align: center;
+            font-weight: 600;
+        }}
+        
+        .response-section {{
+            margin-top: 4rem;
+        }}
+        .model-tab {{
+            display: none;
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }}
+        .tab-buttons {{
+            display: flex;
+            gap: 0.5rem;
+        }}
+        .tab-btn {{
+            padding: 0.75rem 1.5rem;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 12px 12px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            color: #64748b;
+        }}
+        .tab-btn.active {{
+            background: var(--card);
+            color: var(--primary);
+        }}
+        pre {{
+            white-space: pre-wrap;
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Model Comparison Report</h1>
+            <div class="meta">
+                Document: <strong>{doc_name}</strong> | Method: {extraction_method} | Date: {timestamp}
+            </div>
+        </header>
+
+        <div class="grid">
+    """
+    
+    for i, item in enumerate(sorted_evals):
+        rank = i + 1
+        html += f"""
+            <div class="card">
+                <span class="rank-badge rank-{rank}">RANK #{rank}</span>
+                <div style="font-weight: 700; font-size: 1.2rem; margin-bottom: 0.5rem;">{item['model']}</div>
+                <div class="score-value">{item['weighted_total']}</div>
+                <div class="score-label">Weighted Score / 100</div>
+                <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--secondary);">
+                    {item['feedback']}
+                </div>
+            </div>
+        """
+        
+    html += """
+        </div>
+
+        <h2>Detailed Heatmap</h2>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+    """
+    
+    for criterion in EVALUATION_CRITERIA.keys():
+        html += f"<th>{criterion.replace('_', ' ').title()}</th>"
+        
+    html += """
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+    """
+    
+    for item in evals:
+        html += f"<tr><td><strong>{item['model']}</strong></td>"
+        for criterion in EVALUATION_CRITERIA.keys():
+            score = item['scores'][criterion]
+            # Color calculation
+            hue = score * 12 # 0 -> redish, 10 -> greenish
+            color = f"hsl({hue + 120}, 70%, 45%)"
+            html += f'<td class="heatmap-cell" style="color: {color}">{score}</td>'
+        html += f"<td><strong>{item['weighted_total']}</strong></td></tr>"
+        
+    html += """
+                </tbody>
+            </table>
+        </div>
+
+        <div class="response-section">
+            <h2>Model Responses</h2>
+            <div class="tab-buttons">
+    """
+    
+    for i, resp in enumerate(responses):
+        active = "active" if i == 0 else ""
+        model_name = resp["model"]
+        html += f'<button class="tab-btn {active}" onclick="showTab(event, \'tab-{i}\')">{model_name}</button>'
+        
+    html += """
+            </div>
+    """
+    
+    for i, resp in enumerate(responses):
+        display = "block" if i == 0 else "none"
+        html += f"""
+            <div id="tab-{i}" class="model-tab" style="display: {display}">
+                <pre>{resp['content']}</pre>
+            </div>
+        """
+        
+    html += """
+        </div>
+    </div>
+
+    <script>
+        function showTab(evt, tabId) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("model-tab");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabId).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+    </script>
+</body>
+</html>
+"""
+    return html
+
+
+def save_outputs(responses: List[Dict], evaluations: Dict, extraction_method: str, output_dir: str):
     """Save model outputs and evaluations to files."""
     os.makedirs(output_dir, exist_ok=True)
     
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    method_suffix = "simple" if "Simple" in extraction_method else "docling"
-    
-    # Save individual model responses
-    for resp in responses:
+    # Save individual model responses as Markdown
+    for i, resp in enumerate(responses, 1):
         if resp["success"]:
-            model_safe_name = resp["model"].replace("/", "_")
-            filename = f"{output_dir}/{model_safe_name}_{method_suffix}_{timestamp}.txt"
+            model_name = resp["model"]
+            model_safe_name = model_name.replace("/", "_").replace(":", "_")
+            filename = f"{output_dir}/{model_safe_name}.md"
             
             with open(filename, 'w') as f:
-                f.write(f"Model: {resp['model']}\n")
-                f.write(f"Extraction Method: {extraction_method}\n")
-                f.write(f"Timestamp: {timestamp}\n")
-                f.write("="*60 + "\n\n")
+                f.write(f"# Model Response: {model_name}\n\n")
+                f.write(f"- **Extraction Method:** {extraction_method}\n")
+                f.write(f"- **Timestamp:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n")
+                f.write("## Content\n\n")
                 f.write(resp["content"])
-                f.write("\n\n" + "="*60 + "\n")
-                f.write(f"Usage: {resp.get('usage', 'N/A')}\n")
+                f.write("\n\n---\n")
+                f.write(f"**Usage:** {json.dumps(resp.get('usage', {}), indent=2)}\n")
     
-    # Save evaluation results
-    eval_filename = f"{output_dir}/evaluation_{method_suffix}_{timestamp}.json"
+    # Save evaluation results as JSON
+    eval_filename = f"{output_dir}/evaluation_data.json"
     evaluations_copy = evaluations.copy()
     evaluations_copy["extraction_method"] = extraction_method
-    evaluations_copy["timestamp"] = timestamp
     
     with open(eval_filename, 'w') as f:
         json.dump(evaluations_copy, f, indent=2)
     
+    # Save a comprehensive Markdown report
+    report_filename = f"{output_dir}/comparison_report.md"
+    markdown_results = print_results_table(evaluations, extraction_method, return_str=True)
+    
+    with open(report_filename, 'w') as f:
+        f.write(f"# Model Comparison Report\n\n")
+        f.write(f"- **Date:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+        f.write(f"- **Extraction Method:** {extraction_method}\n\n")
+        f.write(markdown_results)
+        
+    # Generate and save visual HTML report
+    doc_name = Path(output_dir).parent.name
+    html_report = generate_html_report(responses, evaluations, extraction_method, doc_name)
+    html_filename = f"{output_dir}/report.html"
+    with open(html_filename, 'w') as f:
+        f.write(html_report)
+    
     print(f"\n💾 Outputs saved to: {output_dir}/")
-    print(f"   - Method: {method_suffix}")
-    print(f"   - Timestamp: {timestamp}")
+    print(f"   - report.html (Visual HTML Report)")
+    print(f"   - comparison_report.md (Markdown Summary)")
 
 
 def run_comparison_for_document(
@@ -482,12 +748,20 @@ def run_comparison_for_document(
     api_key: str,
     api_key_2: str,
     judge_model: str,
+    base_output_dir: str
 ):
     """Run the full model comparison pipeline for a single PDF document."""
+    doc_name = Path(pdf_path).stem
+    doc_output_dir = os.path.join(base_output_dir, doc_name)
+    os.makedirs(doc_output_dir, exist_ok=True)
+
     for method, method_name in methods_to_run:
         print(f"\n{'='*100}")
         print(f"🚀 Running comparison with: {method_name}")
         print(f"{'='*100}")
+
+        method_dir = os.path.join(doc_output_dir, method)
+        os.makedirs(method_dir, exist_ok=True)
 
         # Extract PDF content
         print(f"\n📄 Extracting text from: {pdf_path}")
@@ -533,8 +807,8 @@ def run_comparison_for_document(
         # Display results
         print_results_table(evaluations, method_name)
 
-        # Save outputs
-        save_outputs(responses, evaluations, method_name)
+        # Save outputs to the specific method directory
+        save_outputs(responses, evaluations, method_name, method_dir)
 
 
 def main():
@@ -603,6 +877,11 @@ def main():
         print("Warning: OPENROUTER_API_KEY_2 not set, using OPENROUTER_API_KEY for all requests")
         api_key_2 = api_key
 
+    # Create a unique output directory for this run
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    base_output_dir = os.path.join("model_outputs", f"run_{timestamp}")
+    os.makedirs(base_output_dir, exist_ok=True)
+
     try:
         # Read configuration once for all documents
         print("\n📋 Loading configuration...")
@@ -619,6 +898,7 @@ def main():
         print(f"   Judge model: {judge_model}")
         print(f"   Extraction method: {extraction_method}")
         print(f"   Documents to process: {len(pdf_paths)}")
+        print(f"   Output directory: {base_output_dir}")
 
         methods_to_run = []
         if extraction_method in ["simple", "both"]:
@@ -640,16 +920,11 @@ def main():
                 api_key=api_key,
                 api_key_2=api_key_2,
                 judge_model=judge_model,
+                base_output_dir=base_output_dir
             )
 
         print("\n✅ All documents processed!")
-
-        if len(pdf_paths) > 1:
-            print(f"\n💡 TIP: Results for each document are saved separately in model_outputs/")
-
-        if extraction_method == "both":
-            print("\n💡 TIP: Compare the evaluation_simple_* and evaluation_docling_* files")
-            print("   to see how extraction method affects model performance.")
+        print(f"\n💡 Results are saved in: {base_output_dir}")
 
     except Exception as e:
         print(f"\n❌ Error: {str(e)}", file=sys.stderr)
@@ -660,4 +935,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

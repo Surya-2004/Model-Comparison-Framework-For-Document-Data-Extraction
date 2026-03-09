@@ -87,23 +87,32 @@ fp/
 
 ### Enhanced Comparison (Recommended)
 
-Run with **10 weighted criteria** and choice of extraction method:
+Run with **10 weighted criteria** and choice of extraction method. The script supports explicit flags for methods and judge models:
 
 ```bash
 # Simple extraction (fast)
-python compare_models_enhanced.py model_inputs/machine_learning.pdf simple
+python compare_models_enhanced.py model_inputs/your_document.pdf --method simple
 
 # Docling AI extraction (better for complex docs)
-python compare_models_enhanced.py model_inputs/cloud_computing.pdf docling
+python compare_models_enhanced.py model_inputs/your_document.pdf --method docling
+
+# Use a specific judge model (e.g. Llama 3.3 70B Free)
+python compare_models_enhanced.py model_inputs/your_document.pdf --judge meta-llama/llama-3.3-70b-instruct:free
 
 # Both methods (compare extraction impact)
-python compare_models_enhanced.py model_inputs/software_development.pdf both
+python compare_models_enhanced.py model_inputs/your_document.pdf --method both
 ```
+
+**New Features:**
+- ⚠️ **Transparency**: If a judge model fails (due to credits or API errors), the script now prints a clear warning before falling back to mock evaluations.
+- 🛡️ **Credit Protection**: Added `max_tokens` limits (1000) to API calls to prevent unexpected credit drain on expensive models.
+- 🆓 **Free Model Support**: Recommended for users with low credits. Use `--judge meta-llama/llama-3.3-70b-instruct:free` for cost-effective evaluation.
 
 **Output includes:**
 - 📊 **Three formatted tables**: Detailed scores, weights reference, final ranking
 - 💬 Judge feedback for each model
 - 💾 Individual model responses saved to `model_outputs/`
+- 🌐 **HTML Report**: A beautiful, visual report generated in `model_outputs/` for easy viewing in any browser.
 - 📈 JSON evaluation results with weighted scores
 
 ### Original Comparison (5 Criteria)

@@ -1,0 +1,59 @@
+{
+  "evaluations": [
+    {
+      "model": "google/gemini-2.0-flash-lite-001",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 10,
+        "relevance": 10,
+        "depth": 10,
+        "coherence": 9,
+        "technical_accuracy": 10,
+        "actionability": 10,
+        "conciseness": 7,
+        "creativity": 9
+      },
+      "weighted_total": 93.4,
+      "feedback": "Exceptionally thorough with excellent depth and actionable insights. Strong technical accuracy and clear structure. Slightly verbose in places but the added detail provides value. Comprehensive industry applications and practical guidance distinguish this response."
+    },
+    {
+      "model": "openai/gpt-3.5-turbo",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 8,
+        "clarity": 9,
+        "relevance": 10,
+        "depth": 7,
+        "coherence": 8,
+        "technical_accuracy": 9,
+        "actionability": 7,
+        "conciseness": 9,
+        "creativity": 7
+      },
+      "weighted_total": 83.6,
+      "feedback": "Concise and accurate with good structure. Covers the main points but lacks depth in practical applications. Actionable recommendations are present but less specific. A solid response that stays focused but misses opportunities for deeper analysis."
+    },
+    {
+      "model": "anthropic/claude-3-haiku",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 10,
+        "depth": 9,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 9,
+        "conciseness": 9,
+        "creativity": 8
+      },
+      "weighted_total": 89.3,
+      "feedback": "Well-balanced response with strong technical accuracy and good actionable advice. Comprehensive coverage with clear structure. Slightly less creative than Model 1 but very professional and complete. Excellent balance between depth and conciseness."
+    }
+  ],
+  "judge_model": "qwen/qwen3-vl-235b-a22b-thinking",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "Simple Text Extraction (pdfplumber)"
+}
