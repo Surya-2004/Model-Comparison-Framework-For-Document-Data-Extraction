@@ -28,7 +28,10 @@ except ImportError as e:
 
 # Optional imports for advanced extraction
 try:
-    from docling.document_converter import DocumentConverter
+    from docling.document_converter import DocumentConverter, PdfFormatOption
+    from docling.datamodel.base_models import InputFormat
+    from docling.datamodel.pipeline_options import PdfPipelineOptions
+    from docling.backend.pypdfium2_backend import PyPdfiumDocumentBackend
     from langchain_text_splitters import MarkdownTextSplitter
     DOCLING_AVAILABLE = True
 except ImportError:
@@ -117,7 +120,17 @@ def extract_text_docling(pdf_path: str) -> Tuple[str, List[str]]:
     try:
         # Step 1: Convert PDF to Markdown using Docling (AI-powered)
         print("   🤖 Using Docling AI to extract structured content...")
-        converter = DocumentConverter()
+        
+        # Configure Docling to disable OCR to avoid model download timeouts
+        pipeline_options = PdfPipelineOptions()
+        pipeline_options.do_ocr = False
+        
+        converter = DocumentConverter(
+            format_options={
+                InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_options)
+            }
+        )
+        
         result = converter.convert(pdf_path)
         
         # Get Markdown output (preserves structure: headers, tables, lists)
@@ -650,7 +663,7 @@ def generate_html_report(responses: List[Dict], evaluations: Dict, extraction_me
     
     for i, resp in enumerate(responses):
         active = "active" if i == 0 else ""
-        model_name = resp["model"]
+        model_name = resp.get("model", f"Model {i+1}")
         html += f'<button class="tab-btn {active}" onclick="showTab(event, \'tab-{i}\')">{model_name}</button>'
         
     html += """
@@ -659,9 +672,10 @@ def generate_html_report(responses: List[Dict], evaluations: Dict, extraction_me
     
     for i, resp in enumerate(responses):
         display = "block" if i == 0 else "none"
+        content = resp.get("content", f"Error: {resp.get('error', 'Unknown error')}")
         html += f"""
             <div id="tab-{i}" class="model-tab" style="display: {display}">
-                <pre>{resp['content']}</pre>
+                <pre>{content}</pre>
             </div>
         """
         
@@ -833,7 +847,7 @@ def main():
     # Parse arguments: collect PDF paths until a flag is hit
     pdf_paths = []
     extraction_method = "both"
-    judge_model = "anthropic/claude-3.5-sonnet"
+    judge_model = "qwen/qwen-2.5-72b-instruct"
 
     args = sys.argv[1:]
     i = 0

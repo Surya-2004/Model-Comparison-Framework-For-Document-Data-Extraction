@@ -1,0 +1,59 @@
+{
+  "evaluations": [
+    {
+      "model": "google/gemini-2.0-flash-lite-001",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 9,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 9,
+        "conciseness": 8,
+        "creativity": 8
+      },
+      "weighted_total": 89.4,
+      "feedback": "The response is highly accurate, comprehensive, and well-structured. It covers all key aspects of the paper, including the technical details and practical applications, with clear and actionable insights. The only minor areas for improvement are slightly more concise writing and some additional creative perspectives."
+    },
+    {
+      "model": "openai/gpt-3.5-turbo",
+      "scores": {
+        "accuracy": 8,
+        "completeness": 8,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 8,
+        "coherence": 8,
+        "technical_accuracy": 8,
+        "actionability": 7,
+        "conciseness": 8,
+        "creativity": 7
+      },
+      "weighted_total": 79.2,
+      "feedback": "The response is accurate and relevant, but slightly less detailed and insightful compared to the first model. It covers the key concepts and provides practical recommendations, but could benefit from more depth and creativity."
+    },
+    {
+      "model": "anthropic/claude-3-haiku",
+      "scores": {
+        "accuracy": 8,
+        "completeness": 8,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 8,
+        "coherence": 8,
+        "technical_accuracy": 8,
+        "actionability": 8,
+        "conciseness": 8,
+        "creativity": 7
+      },
+      "weighted_total": 80.8,
+      "feedback": "The response is well-balanced and covers the key aspects of the paper effectively. It provides clear and relevant information, though it could benefit from a bit more depth and creativity. Overall, it is a strong and accurate summary."
+    }
+  ],
+  "judge_model": "qwen/qwen-2.5-72b-instruct",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "AI-Powered Extraction (Docling + Semantic Chunking)"
+}
