@@ -1,0 +1,59 @@
+{
+  "evaluations": [
+    {
+      "model": "google/gemini-2.0-flash-lite-001",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 9,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 8,
+        "conciseness": 8,
+        "creativity": 8
+      },
+      "weighted_total": 92.2,
+      "feedback": "The response is highly accurate, complete, and relevant, with clear and thorough coverage of key concepts, technologies, and best practices. The depth of analysis is strong, and the content is well-structured and coherent. The actionable insights are practical, and the response is concise and creative."
+    },
+    {
+      "model": "openai/gpt-3.5-turbo",
+      "scores": {
+        "accuracy": 8,
+        "completeness": 8,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 8,
+        "coherence": 8,
+        "technical_accuracy": 8,
+        "actionability": 7,
+        "conciseness": 7,
+        "creativity": 7
+      },
+      "weighted_total": 80.0,
+      "feedback": "The response is accurate and relevant, covering key concepts and technologies. It provides a good overview and useful best practices. However, the depth and detail are slightly less comprehensive compared to the first model, and the actionability and conciseness could be improved."
+    },
+    {
+      "model": "anthropic/claude-3-haiku",
+      "scores": {
+        "accuracy": 8,
+        "completeness": 8,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 7,
+        "coherence": 8,
+        "technical_accuracy": 8,
+        "actionability": 7,
+        "conciseness": 8,
+        "creativity": 7
+      },
+      "weighted_total": 79.6,
+      "feedback": "The response is accurate, relevant, and well-structured, with a good overview of key concepts and technologies. The depth of analysis and actionability could be slightly improved, but overall, it provides a solid and clear summary of the document."
+    }
+  ],
+  "judge_model": "qwen/qwen-2.5-72b-instruct",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "AI-Powered Extraction (Docling + Semantic Chunking)"
+}

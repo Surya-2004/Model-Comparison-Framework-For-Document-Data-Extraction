@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Comparison: your_document</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --background: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--background);
+            margin: 0;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        h1 { margin-bottom: 0.5rem; color: #0f172a; }
+        .meta { color: var(--secondary); font-size: 0.9rem; }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        .card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .rank-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        .rank-1 { background: #fef3c7; color: #92400e; }
+        .rank-2 { background: #f1f5f9; color: #475569; }
+        .rank-3 { background: #ffedd5; color: #9a3412; }
+        
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }
+        .score-label { font-size: 0.9rem; color: var(--secondary); }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th { background: #f1f5f9; font-weight: 600; color: #475569; }
+        
+        .heatmap-cell {
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .response-section {
+            margin-top: 4rem;
+        }
+        .model-tab {
+            display: none;
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .tab-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 12px 12px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            color: #64748b;
+        }
+        .tab-btn.active {
+            background: var(--card);
+            color: var(--primary);
+        }
+        pre {
+            white-space: pre-wrap;
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Model Comparison Report</h1>
+            <div class="meta">
+                Document: <strong>your_document</strong> | Method: AI-Powered Extraction (Docling + Semantic Chunking) | Date: 2026-03-11 04:18:04
+            </div>
+        </header>
+
+        <div class="grid">
+    
+            <div class="card">
+                <span class="rank-badge rank-1">RANK #1</span>
+                <div style="font-weight: 700; font-size: 1.2rem; margin-bottom: 0.5rem;">google/gemini-2.0-flash-lite-001</div>
+                <div class="score-value">88.8</div>
+                <div class="score-label">Weighted Score / 100</div>
+                <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--secondary);">
+                    The response is highly accurate, comprehensive, and well-structured, covering all key aspects of data engineering with appropriate depth and relevance. The best practices and practical applications provide actionable insights and are clearly presented. The response is slightly verbose, but the information is well-organized and coherent.
+                </div>
+            </div>
+        
+            <div class="card">
+                <span class="rank-badge rank-2">RANK #2</span>
+                <div style="font-weight: 700; font-size: 1.2rem; margin-bottom: 0.5rem;">anthropic/claude-3-haiku</div>
+                <div class="score-value">87.2</div>
+                <div class="score-label">Weighted Score / 100</div>
+                <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--secondary);">
+                    The response is highly accurate, comprehensive, and well-structured, covering all key aspects of data engineering with appropriate depth and relevance. The best practices and practical applications provide actionable insights and are clearly presented. The response is slightly less concise and creative compared to the top model, but it remains a strong and well-rounded response.
+                </div>
+            </div>
+        
+            <div class="card">
+                <span class="rank-badge rank-3">RANK #3</span>
+                <div style="font-weight: 700; font-size: 1.2rem; margin-bottom: 0.5rem;">openai/gpt-3.5-turbo</div>
+                <div class="score-value">76.8</div>
+                <div class="score-label">Weighted Score / 100</div>
+                <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--secondary);">
+                    The response is accurate and covers the key concepts and technologies well. It provides good recommendations and practical applications. However, it lacks some depth and detail compared to the other models and is less creative in its presentation. The response is also slightly less concise.
+                </div>
+            </div>
+        
+        </div>
+
+        <h2>Detailed Heatmap</h2>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+    <th>Accuracy</th><th>Completeness</th><th>Clarity</th><th>Relevance</th><th>Depth</th><th>Coherence</th><th>Technical Accuracy</th><th>Actionability</th><th>Conciseness</th><th>Creativity</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+    <tr><td><strong>google/gemini-2.0-flash-lite-001</strong></td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td><strong>88.8</strong></td></tr><tr><td><strong>openai/gpt-3.5-turbo</strong></td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(204, 70%, 45%)">7</td><td class="heatmap-cell" style="color: hsl(204, 70%, 45%)">7</td><td><strong>76.8</strong></td></tr><tr><td><strong>anthropic/claude-3-haiku</strong></td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td><strong>87.2</strong></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="response-section">
+            <h2>Model Responses</h2>
+            <div class="tab-buttons">
+    <button class="tab-btn active" onclick="showTab(event, 'tab-0')">google/gemini-2.0-flash-lite-001</button><button class="tab-btn " onclick="showTab(event, 'tab-1')">openai/gpt-3.5-turbo</button><button class="tab-btn " onclick="showTab(event, 'tab-2')">anthropic/claude-3-haiku</button>
+            </div>
+    
+            <div id="tab-0" class="model-tab" style="display: block">
+                <pre>Okay, let's break down this "Introduction to Data Engineering" document.
+
+**1. Comprehensive Summary of Key Concepts**
+
+The document provides a concise overview of Data Engineering, emphasizing its importance in the contemporary data-driven world. Here are the core concepts:
+
+*   **Definition:** Data Engineering centers around designing and constructing systems for collecting, storing, and analyzing data at scale. It's essentially the backbone that enables data-driven decision-making.
+*   **Key Responsibilities:** Data Engineers are responsible for:
+    *   Creating and maintaining data pipelines (the flow of data from source to destination).
+    *   Designing scalable data architectures (systems that can handle growing data volumes).
+    *   Ensuring data quality and reliability (accurate, consistent, and dependable data).
+    *   Optimizing data storage and retrieval (efficient data access).
+*   **Core Skills:**  The role demands a combination of technical skills, including:
+    *   Strong programming abilities.
+    *   Understanding of distributed systems (systems that operate across multiple machines).
+    *   Proficiency in SQL and NoSQL databases.
+*   **Purpose of Work:**  The primary goal is to transform raw data into a structured and useful format for analytics, reporting, and machine-learning applications.
+*   **Technological Context:** Data Engineers utilize a wide array of tools and technologies across data processing, storage, and cloud platforms.
+
+**2. Important Technologies Mentioned**
+
+The document lists several key technologies grouped by their function:
+
+*   **Data Processing:**
+    *   **Apache Spark:** A powerful framework for large-scale data processing and batch operations.
+    *   **Apache Kafka:** A distributed streaming platform, ideal for real-time data ingestion and processing.
+    *   **Apache Airflow:** A platform for programmatically authoring, scheduling and monitoring data pipelines.
+*   **Storage Solutions:**
+    *   **Data Warehouses:**
+        *   Snowflake
+        *   BigQuery
+        *   Redshift
+    *   **Data Lakes:**
+        *   AWS S3 (Simple Storage Service)
+        *   Azure Data Lake
+    *   **Databases:**
+        *   PostgreSQL (SQL database)
+        *   MongoDB (NoSQL database)
+        *   Cassandra (NoSQL database)
+*   **Cloud Platforms:**
+    *   **AWS (Amazon Web Services):**
+        *   Glue (Serverless data integration service)
+        *   EMR (Elastic MapReduce - a Hadoop-based platform)
+        *   Kinesis (Real-time data streaming service)
+    *   **Google Cloud:**
+        *   Dataflow (Serverless data processing service)
+        *   BigQuery (Data warehouse)
+    *   **Azure (Microsoft Azure):**
+        *   Data Factory (Data integration service)
+        *   Synapse Analytics (Data warehouse)
+
+**3. Best Practices and Recommendations**
+
+Based on the document, here are some implicit or explicit best practices and recommendations:
+
+*   **Scalability is Paramount:** Data systems must be designed to accommodate increasing data volumes and processing demands.
+*   **Data Quality is Crucial:** Prioritize the accuracy, consistency, and reliability of the data. Implement data validation and cleansing processes.
+*   **Choose the Right Tools for the Job:** Select technologies that align with the specific requirements of the data project (e.g., streaming vs. batch processing, structured vs. unstructured data). Consider factors like scalability, cost, and ease of use.
+*   **Stay Current:** The data engineering landscape is constantly evolving, so continuous learning and adapting to new technologies and best practices are essential.
+*   **Cloud Embrace:** Take advantage of cloud-based platforms to increase scalability and reduce operational expenses.
+*   **Orchestration is Key**: Implement workflow orchestration tools such as Airflow to schedule, monitor and manage data pipelines efficiently.
+
+**4. Practical Applications**
+
+The principles and technologies mentioned have broad applicability across many industries and use cases. Here are some examples:
+
+*   **E-commerce:**
+    *   Building data pipelines to ingest, process, and store customer behavior data (clicks, purchases, etc.).
+    *   Creating data warehouses for analyzing sales trends, customer segmentation, and product performance.
+    *   Implementing real-time data streaming (Kafka) for fraud detection or personalized recommendations.
+*   **Finance:**
+    *   Developing data lakes to store vast amounts of financial transaction data.
+    *   Building ETL processes to integrate data from various sources (trading platforms, market data feeds, etc.). Implementing data quality checks to ensure accuracy.
+*   **Healthcare:**
+    *   Creating secure data pipelines for ingesting and processing patient data from electronic health records (EHRs).
+    *   Building data warehouses for analyzing patient outcomes and identifying trends.
+    *   Developing machine-learning models for healthcare applications
+*   **Marketing:**
+    *   Building data pipelines with tools such as Kafka to ingest and process data for campaigns
+    *   Building data quality checks and storing data for analysis in the data warehouse
+*   **Manufacturing:**
+    *   Tracking equipment performance, identifying optimal equipment performance
+    *   Building data pipelines with tools such as Kafka for IoT devices
+
+In essence, any organization that collects, processes, and analyzes data to make informed decisions can benefit from data engineering practices.
+</pre>
+            </div>
+        
+            <div id="tab-1" class="model-tab" style="display: none">
+                <pre>### Summary of Key Concepts
+
+Data Engineering involves the design and implementation of systems to handle large volumes of data effectively. Key responsibilities include building data pipelines, designing scalable architectures, ensuring data quality, and optimizing data storage and retrieval. Data engineers work with various technologies such as databases, data warehouses, ETL tools, and cloud platforms to process and transform data for analytical and machine learning purposes. To excel in this role, a data engineer must possess programming skills, knowledge of distributed systems, and expertise in SQL and NoSQL databases.
+
+### Important Technologies Mentioned
+
+1. **Data Processing Technologies:** Apache Spark, Apache Kafka, Apache Airflow
+2. **Storage Solutions:** Snowflake, BigQuery, Redshift, AWS S3, Azure Data Lake, PostgreSQL, MongoDB, Cassandra
+3. **Cloud Platforms:** AWS (Glue, EMR, Kinesis), Google Cloud (Dataflow, BigQuery), Azure (Data Factory, Synapse Analytics)
+
+### Best Practices and Recommendations
+
+1. **Continuous Learning:** Stay updated with the latest technologies and best practices in data engineering to build efficient and scalable systems.
+2. **Automated Testing:** Implement automated testing to ensure data quality and reliability in pipelines.
+3. **Modular Design:** Use modular design principles to build scalable and flexible data architectures that can accommodate future growth and changes.
+4. **Monitoring and Logging:** Implement robust monitoring and logging mechanisms to track data pipeline performance and troubleshoot issues promptly.
+5. **Security:** Prioritize data security by implementing encryption, access controls, and compliance measures to protect sensitive data.
+
+### Practical Applications
+
+1. **E-commerce**: Data engineers can build systems to analyze customer behavior, trends, and sales data to optimize marketing strategies and improve customer experience.
+2. **Healthcare**: Implementing data pipelines to process and analyze patient records, medical images, and clinical data to support research, diagnosis, and personalized treatment plans.
+3. **Finance**: Developing data architectures to handle financial transactions, detect fraud, and perform risk analysis for better decision-making and compliance.
+4. **IoT**: Building real-time data processing pipelines to handle sensor data from IoT devices for monitoring, predictive maintenance, and operational efficiency in industries like manufacturing and smart cities. 
+
+By leveraging the mentioned technologies, following best practices, and applying these concepts to practical applications, data engineers can play a crucial role in extracting valuable insights from data to drive business success and innovation.</pre>
+            </div>
+        
+            <div id="tab-2" class="model-tab" style="display: none">
+                <pre>1. Comprehensive Summary of Key Concepts:
+
+Data Engineering is a crucial discipline that focuses on the design, construction, and maintenance of systems for collecting, storing, and analyzing data at scale. The key responsibilities of data engineers include:
+
+- Building and maintaining robust data pipelines to extract, transform, and load (ETL) data from various sources.
+- Designing scalable data architectures that can handle large volumes of data and support diverse use cases.
+- Ensuring data quality, reliability, and security throughout the data lifecycle.
+- Optimizing data storage and retrieval for efficient data access and querying.
+
+Data engineers work with a wide range of technologies and tools to accomplish these tasks, including data processing frameworks, storage solutions, and cloud platforms.
+
+2. Important Technologies Mentioned:
+
+Data Processing:
+- Apache Spark: A unified analytics engine for large-scale data processing and machine learning.
+- Apache Kafka: A distributed streaming platform for real-time data ingestion and processing.
+- Apache Airflow: A workflow management platform for orchestrating and scheduling data pipelines.
+
+Data Storage:
+- Data Warehouses: Snowflake, BigQuery, Redshift - Scalable and optimized solutions for structured data storage and analysis.
+- Data Lakes: AWS S3, Azure Data Lake - Scalable storage for large volumes of raw, unstructured data.
+- Databases: PostgreSQL, MongoDB, Cassandra - Both SQL and NoSQL databases for diverse data storage requirements.
+
+Cloud Platforms:
+- AWS: Glue, EMR, Kinesis - Managed services for data processing, analytics, and streaming.
+- Google Cloud: Dataflow, BigQuery - Managed services for data processing and analytics.
+- Azure: Data Factory, Synapse Analytics - Managed services for data integration and analytics.
+
+3. Best Practices and Recommendations:
+
+- Adopt a modular and scalable data architecture design to accommodate growth and evolving requirements.
+- Implement robust data governance and quality control measures to ensure data integrity and reliability.
+- Leverage cloud-based managed services to reduce operational overhead and benefit from the latest technology advancements.
+- Stay up-to-date with the rapidly evolving data engineering landscape and continuously learn new tools and techniques.
+- Collaborate closely with data analysts, scientists, and business stakeholders to understand their requirements and provide tailored data solutions.
+
+4. Practical Applications:
+
+Data Engineering plays a crucial role in enabling data-driven decision-making and powering a wide range of applications, including:
+
+- Business Intelligence and Analytics: Designing and maintaining data warehouses and BI reporting systems.
+- Machine Learning and Artificial Intelligence: Preparing and curating high-quality data for training and deploying ML models.
+- Real-time Monitoring and Dashboarding: Building data pipelines and streaming platforms for near real-time data insights.
+- Internet of Things (IoT) and Sensor Data: Ingesting, processing, and storing large volumes of sensor data for analysis and predictive maintenance.
+- Personalization and Recommendation Systems: Collecting, integrating, and managing user data to power personalized experiences.
+- Fraud Detection and Risk Management: Aggregating and analyzing data from multiple sources to identify anomalies and mitigate risks.
+
+By leveraging the technologies and best practices in data engineering, organizations can unlock the full potential of their data and drive innovation, efficiency, and competitive advantage.</pre>
+            </div>
+        
+        </div>
+    </div>
+
+    <script>
+        function showTab(evt, tabId) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("model-tab");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabId).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+    </script>
+</body>
+</html>

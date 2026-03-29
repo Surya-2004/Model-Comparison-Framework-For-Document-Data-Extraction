@@ -1,0 +1,59 @@
+{
+  "evaluations": [
+    {
+      "model": "google/gemini-2.0-flash-lite-001",
+      "scores": {
+        "accuracy": 8.5,
+        "completeness": 9.5,
+        "clarity": 9.5,
+        "relevance": 9.5,
+        "depth": 9.5,
+        "coherence": 9.5,
+        "technical_accuracy": 9.5,
+        "actionability": 9,
+        "conciseness": 7.5,
+        "creativity": 8.5
+      },
+      "weighted_total": 80.75,
+      "feedback": "Comprehensive and detailed with strong technical accuracy, but slightly verbose and adds some unsupported content like security mentions."
+    },
+    {
+      "model": "openai/gpt-3.5-turbo",
+      "scores": {
+        "accuracy": 7.5,
+        "completeness": 7,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 6.5,
+        "coherence": 7.5,
+        "technical_accuracy": 8,
+        "actionability": 7,
+        "conciseness": 9,
+        "creativity": 6
+      },
+      "weighted_total": 64.45,
+      "feedback": "Too brief and superficial; misses key details from the document while being concise. Lacks depth and actionable insights."
+    },
+    {
+      "model": "anthropic/claude-3-haiku",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 9.5,
+        "depth": 8.5,
+        "coherence": 9,
+        "technical_accuracy": 9.5,
+        "actionability": 8.5,
+        "conciseness": 9,
+        "creativity": 7
+      },
+      "weighted_total": 88.6,
+      "feedback": "Well-balanced response with high accuracy, completeness, and technical precision. Excellent clarity and relevance with practical recommendations."
+    }
+  ],
+  "judge_model": "qwen/qwen3-vl-235b-a22b-thinking",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "Simple Text Extraction (pdfplumber)"
+}

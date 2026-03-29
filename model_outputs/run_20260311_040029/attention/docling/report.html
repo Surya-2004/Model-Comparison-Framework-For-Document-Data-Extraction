@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Comparison: attention</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --background: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--background);
+            margin: 0;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        h1 { margin-bottom: 0.5rem; color: #0f172a; }
+        .meta { color: var(--secondary); font-size: 0.9rem; }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        .card {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .rank-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        .rank-1 { background: #fef3c7; color: #92400e; }
+        .rank-2 { background: #f1f5f9; color: #475569; }
+        .rank-3 { background: #ffedd5; color: #9a3412; }
+        
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }
+        .score-label { font-size: 0.9rem; color: var(--secondary); }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th { background: #f1f5f9; font-weight: 600; color: #475569; }
+        
+        .heatmap-cell {
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .response-section {
+            margin-top: 4rem;
+        }
+        .model-tab {
+            display: none;
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .tab-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 12px 12px 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            color: #64748b;
+        }
+        .tab-btn.active {
+            background: var(--card);
+            color: var(--primary);
+        }
+        pre {
+            white-space: pre-wrap;
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Model Comparison Report</h1>
+            <div class="meta">
+                Document: <strong>attention</strong> | Method: AI-Powered Extraction (Docling + Semantic Chunking) | Date: 2026-03-11 04:03:11
+            </div>
+        </header>
+
+        <div class="grid">
+    
+            <div class="card">
+                <span class="rank-badge rank-1">RANK #1</span>
+                <div style="font-weight: 700; font-size: 1.2rem; margin-bottom: 0.5rem;">google/gemini-2.0-flash-lite-001</div>
+                <div class="score-value">89.4</div>
+                <div class="score-label">Weighted Score / 100</div>
+                <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--secondary);">
+                    The response is highly accurate, comprehensive, and well-structured. It covers all key aspects of the paper, including the technical details and practical applications, with clear and actionable insights. The only minor areas for improvement are slightly more concise writing and some additional creative perspectives.
+                </div>
+            </div>
+        
+            <div class="card">
+                <span class="rank-badge rank-2">RANK #2</span>
+                <div style="font-weight: 700; font-size: 1.2rem; margin-bottom: 0.5rem;">anthropic/claude-3-haiku</div>
+                <div class="score-value">80.8</div>
+                <div class="score-label">Weighted Score / 100</div>
+                <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--secondary);">
+                    The response is well-balanced and covers the key aspects of the paper effectively. It provides clear and relevant information, though it could benefit from a bit more depth and creativity. Overall, it is a strong and accurate summary.
+                </div>
+            </div>
+        
+            <div class="card">
+                <span class="rank-badge rank-3">RANK #3</span>
+                <div style="font-weight: 700; font-size: 1.2rem; margin-bottom: 0.5rem;">openai/gpt-3.5-turbo</div>
+                <div class="score-value">79.2</div>
+                <div class="score-label">Weighted Score / 100</div>
+                <div style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--secondary);">
+                    The response is accurate and relevant, but slightly less detailed and insightful compared to the first model. It covers the key concepts and provides practical recommendations, but could benefit from more depth and creativity.
+                </div>
+            </div>
+        
+        </div>
+
+        <h2>Detailed Heatmap</h2>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+    <th>Accuracy</th><th>Completeness</th><th>Clarity</th><th>Relevance</th><th>Depth</th><th>Coherence</th><th>Technical Accuracy</th><th>Actionability</th><th>Conciseness</th><th>Creativity</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+    <tr><td><strong>google/gemini-2.0-flash-lite-001</strong></td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(228, 70%, 45%)">9</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td><strong>89.4</strong></td></tr><tr><td><strong>openai/gpt-3.5-turbo</strong></td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(204, 70%, 45%)">7</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(204, 70%, 45%)">7</td><td><strong>79.2</strong></td></tr><tr><td><strong>anthropic/claude-3-haiku</strong></td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(216, 70%, 45%)">8</td><td class="heatmap-cell" style="color: hsl(204, 70%, 45%)">7</td><td><strong>80.8</strong></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="response-section">
+            <h2>Model Responses</h2>
+            <div class="tab-buttons">
+    <button class="tab-btn active" onclick="showTab(event, 'tab-0')">google/gemini-2.0-flash-lite-001</button><button class="tab-btn " onclick="showTab(event, 'tab-1')">openai/gpt-3.5-turbo</button><button class="tab-btn " onclick="showTab(event, 'tab-2')">anthropic/claude-3-haiku</button>
+            </div>
+    
+            <div id="tab-0" class="model-tab" style="display: block">
+                <pre>Here's a breakdown of the "Attention Is All You Need" paper, providing a comprehensive summary, technology overview, best practices, and potential applications.
+
+**1. Comprehensive Summary of Key Concepts**
+
+The paper introduces the "Transformer," a novel neural network architecture for sequence transduction tasks like machine translation. It departs from the conventional reliance on recurrent and convolutional neural networks, using the attention mechanism as its sole building block. The core idea is that attention, with its ability to directly model relationships between any two positions in a sequence, can achieve high performance while enabling significant parallelization and reducing training time.
+
+Here's a breakdown:
+
+*   **Motivation:** The limitations of recurrent and convolutional models, particularly their sequential nature and difficulty in handling long-range dependencies, motivated the development of the Transformer.
+*   **Architecture:** The Transformer's architecture consists of an encoder and a decoder, both built from stacked layers. Each layer contains:
+    *   **Multi-Head Self-Attention:** Allows the model to attend to all parts of the input sequence (in the encoder) or the combined input and output (in the decoder), capturing dependencies.
+    *   **Feed-Forward Networks:** Position-wise, fully connected networks for processing the output of the attention layers.
+    *   **Residual Connections and Layer Normalization:** Used to improve training stability and performance.
+*   **Attention Mechanism:**
+    *   **Scaled Dot-Product Attention:** The fundamental attention mechanism used. It calculates the compatibility between a query and a set of key-value pairs using a dot product, scaled down by the square root of the key dimension. Afterwards softmax is applied.
+    *   **Multi-Head Attention:** Extends the attention mechanism by applying multiple scaled dot-product attention operations in parallel, allowing the model to focus on different aspects of the input.
+*   **Positional Encoding:** Since the Transformer lacks recurrence or convolution, positional encodings (sine and cosine functions of different frequencies) are added to the input embeddings to provide information about the token order.
+*   **Key Advantages:**
+    *   **Parallelization:** The attention mechanism allows for significantly more parallel computation within and across training examples.
+    *   **Efficiency:** Achieves state-of-the-art results with less training time and computational resources.
+    *   **Performance:** Outperforms existing state-of-the-art models on machine translation tasks (English-to-German and English-to-French), including ensembles.
+    *   **Generalization:** Successfully applied to English constituency parsing.
+*   **Training:**  The paper details the training regime, including the optimizer (Adam), learning rate schedule, data preparation, dropout, and label smoothing.
+
+**2. Important Technologies Mentioned**
+
+*   **Attention Mechanisms:** The core technology, enabling the model to weigh the importance of different input elements when producing the output. This paper focuses on the Scaled Dot-Product Attention technique.
+*   **Self-Attention:** An attention mechanism that relates different positions of a single sequence to compute a representation of the sequence.
+*   **Multi-Head Attention:** An extension of scaled dot-product attention that allows the model to attend to information from different representation subspaces at different positions.
+*   **Recurrent Neural Networks (RNNs)**: Existing state-of-the-art architectures for sequence transduction, which the Transformer aims to improve upon. (LSTM, and GRU specifically)
+*   **Convolutional Neural Networks (CNNs)**: Another paradigm for sequence modeling.
+*   **Encoder-Decoder Architecture:** A common framework in sequence-to-sequence models, where the encoder transforms an input sequence into a continuous representation, and the decoder generates the output given this representation.
+*   **Positional Encoding:** Techniques used to inject information about the position of tokens in a sequence, essential for models without inherent positional awareness (like RNNs).
+*   **Adam Optimizer:** An effective and widely-used optimization algorithm.
+*   **Dropout:** A regularization technique to prevent overfitting.
+*   **Label Smoothing:** A regularization technique that softens the target probabilities during training.
+*   **Byte-Pair Encoding:** (BPE) and WordPiece encoding for tokenization/sub-word splitting.
+*   **Beam search:** Decoding technique to efficiently explore the space of possible outputs.
+
+**3. Best Practices and Recommendations (Actionable Insights)**
+
+*   **Leverage Parallelism:** The Transformer's architecture is highly parallelizable; utilize this to accelerate training and inference.
+*   **Multi-Head Attention:**  Experiment with different numbers of attention heads to find the optimal configuration for your task.
+*   **Scaling the Dot Product:** The scaling factor of 1/√dk is crucial for stabilizing training, especially for larger values of dk.
+*   **Residual Connections and Layer Normalization:**  Essential components for training deep networks effectively.
+*   **Optimizer and Learning Rate Schedules:** The Adam optimizer, along with a learning rate that increases linearly during a warm-up phase, followed by an inverse square root decay, is effective.
+*   **Regularization:** Use dropout and label smoothing to prevent overfitting and improve generalization.
+*   **Model Size and Data:**  Larger models and more data often lead to improved performance, but be mindful of computational constraints.
+*   **Checkpointing and Averaging:**  Averaging model parameters across multiple checkpoints can further improve results.
+* **Efficient tokenization:** It is common to apply tokenization before the input sequences hit the model. Using Byte-pair encoding, which has a shared source-target vocabulary is beneficial.
+*   **Attention Visualization:**  Use attention visualizations to understand the model's behavior and identify potential areas of improvement, as seen in the appendix of the paper.
+
+**4. Practical Applications**
+
+The Transformer architecture, as presented in the paper, is adaptable for various sequence-based transduction tasks. Some practical applications include:
+
+*   **Machine Translation:** The primary focus of the paper, it can be applied to translate between any two languages.
+*   **Text Summarization:** Generating concise summaries of longer pieces of text.
+*   **Text Generation:**  Creating text, such as in chatbots or content writing tools.
+*   **Question Answering:** Answering questions based on input text, also known as natural language inference.
+*   **Speech Recognition:** Converting spoken language into text.
+*   **Image Captioning:** Generating captions that describe the content of an image (extending the model to other data input and output modalities).
+*   **Code Generation:** Generating code from natural language descriptions.
+*   **Constituency Parsing:** Used to analyze the syntactic structure of sentences.
+*   **Any task involving sequence modeling:** Any area that benefits from understanding the context between a sequence of inputs.
+
+**In summary:** "Attention Is All You Need" is a seminal paper that introduces a powerful and efficient architecture for sequence modeling. The Transformer has become a standard model, driving advancements in various tasks across Natural Language Processing and other fields. The paper's impact stems from its elegant design, improved parallelizability, and strong performance, paving the way for further research and applications based on the attention mechanism.
+</pre>
+            </div>
+        
+            <div id="tab-1" class="model-tab" style="display: none">
+                <pre>### Summary of Key Concepts:
+- The paper titled "Attention Is All You Need" introduces a novel network architecture called the Transformer that relies solely on attention mechanisms, eliminating the need for recurrent or convolutional layers in sequence transduction tasks.
+- The Transformer model achieves state-of-the-art performance on machine translation tasks such as English-to-German and English-to-French, surpassing previous best results with faster training times and fewer computational resources.
+- The key components of the Transformer model include self-attention mechanisms, encoder-decoder stacks, multi-head attention, positional encoding, and residual connections.
+- The paper discusses the advantages of self-attention over recurrent and convolutional layers in terms of computational complexity, parallelizability, and path length for learning long-range dependencies in sequences.
+
+### Important Technologies:
+- **Transformer**: The novel network architecture based solely on attention mechanisms.
+- **Self-Attention**: A mechanism used to compute representations of sequences by relating different positions within the sequence.
+- **Multi-Head Attention**: Allowing the model to jointly attend to information from different representation subspaces at different positions.
+- **Positional Encoding**: Injecting information about relative or absolute positions of tokens in sequences.
+- **Adam Optimizer**: An optimization algorithm used for training the models.
+
+### Best Practices and Recommendations:
+1. **Utilize Self-Attention**: Consider incorporating self-attention mechanisms in sequence modeling tasks to improve performance and enable learning long-range dependencies efficiently.
+2. **Parameter Tuning**: Experiment with different hyperparameters such as the number of attention heads, key sizes, and values dimensions to optimize model performance.
+3. **Regularization Techniques**: Implement techniques like residual dropout and label smoothing to prevent overfitting during training.
+4. **Positional Encoding**: Incorporate positional encodings to help the model make use of the sequential order of tokens in the input sequences.
+
+### Practical Applications:
+1. **Machine Translation**: The Transformer model is highly effective in improving the quality and efficiency of machine translation tasks.
+2. **Constituency Parsing**: The Transformer model has shown promising results in tasks such as English constituency parsing, outperforming previous state-of-the-art models.
+3. **Attention Visualizations**: Visualizing attention mechanisms within the model can provide insights into how the model processes sequences and captures dependencies.
+
+By following these best practices and recommendations and leveraging the technologies mentioned, data analysts and researchers can explore the potential of attention-based models like the Transformer in various sequence modeling and transduction tasks.</pre>
+            </div>
+        
+            <div id="tab-2" class="model-tab" style="display: none">
+                <pre>Here is a comprehensive summary of the key concepts, important technologies, best practices and recommendations, and practical applications based on the provided paper:
+
+Key Concepts:
+1. The Transformer model - A novel sequence transduction architecture that relies entirely on attention mechanisms, dispensing with recurrence and convolutions.
+2. Self-attention - An attention mechanism that relates different positions of a single sequence to compute a representation of the sequence.
+3. Multi-head attention - Employing multiple parallel attention layers to jointly attend to information from different representation subspaces.
+4. Positional encoding - Injecting information about the relative or absolute position of tokens in the sequence to account for the lack of recurrence and convolution.
+
+Important Technologies:
+1. Scaled dot-product attention - The core attention mechanism used in the Transformer model.
+2. Position-wise feed-forward networks - Applied to each position separately and identically, acting as additional transformation layers.
+3. Shared embeddings and softmax - Tying the input embeddings, output embeddings, and pre-softmax linear transformation.
+4. Adam optimizer with custom learning rate scheduling - Using an optimizer with a learning rate that increases linearly for the first warmup steps and then decreases proportionally to the inverse square root of the step number.
+
+Best Practices and Recommendations:
+1. Leveraging self-attention to capture long-range dependencies more effectively than recurrent or convolutional layers.
+2. Using multi-head attention to allow the model to jointly attend to information from different representation subspaces.
+3. Experimenting with different attention head sizes and numbers to find the optimal configuration for a given task.
+4. Employing sinusoidal positional encoding to allow the model to extrapolate to sequence lengths longer than encountered during training.
+5. Applying common regularization techniques such as residual dropout and label smoothing to improve generalization.
+
+Practical Applications:
+1. Machine translation - The Transformer model achieves state-of-the-art performance on the WMT 2014 English-to-German and English-to-French translation tasks, outperforming previous models while requiring significantly less training time.
+2. English constituency parsing - The Transformer model generalizes well to the task of English constituency parsing, performing competitively with specialized parsing models, even in low-data regimes.
+3. Potential for other sequence-to-sequence tasks - The authors suggest the Transformer could be applied to input and output modalities beyond text, such as images, audio, and video, as well as exploring less sequential generation.
+
+Overall, the Transformer model represents a significant advancement in the field of sequence transduction, demonstrating the power of attention-based architectures to capture long-range dependencies and achieve state-of-the-art performance on challenging tasks. The model's strong generalization capabilities and efficiency during training make it a promising candidate for a wide range of sequence-to-sequence applications.</pre>
+            </div>
+        
+        </div>
+    </div>
+
+    <script>
+        function showTab(evt, tabId) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("model-tab");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabId).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+    </script>
+</body>
+</html>

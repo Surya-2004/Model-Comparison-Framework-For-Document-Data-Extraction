@@ -1,0 +1,59 @@
+{
+  "evaluations": [
+    {
+      "model": "google/gemini-2.0-flash-lite-001",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 9,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 9,
+        "conciseness": 8,
+        "creativity": 8
+      },
+      "weighted_total": 88.8,
+      "feedback": "The response is highly accurate, comprehensive, and well-structured, covering all key aspects of data engineering with appropriate depth and relevance. The best practices and practical applications provide actionable insights and are clearly presented. The response is slightly verbose, but the information is well-organized and coherent."
+    },
+    {
+      "model": "openai/gpt-3.5-turbo",
+      "scores": {
+        "accuracy": 8,
+        "completeness": 8,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 8,
+        "coherence": 8,
+        "technical_accuracy": 8,
+        "actionability": 8,
+        "conciseness": 7,
+        "creativity": 7
+      },
+      "weighted_total": 76.8,
+      "feedback": "The response is accurate and covers the key concepts and technologies well. It provides good recommendations and practical applications. However, it lacks some depth and detail compared to the other models and is less creative in its presentation. The response is also slightly less concise."
+    },
+    {
+      "model": "anthropic/claude-3-haiku",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 9,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 8,
+        "conciseness": 8,
+        "creativity": 8
+      },
+      "weighted_total": 87.2,
+      "feedback": "The response is highly accurate, comprehensive, and well-structured, covering all key aspects of data engineering with appropriate depth and relevance. The best practices and practical applications provide actionable insights and are clearly presented. The response is slightly less concise and creative compared to the top model, but it remains a strong and well-rounded response."
+    }
+  ],
+  "judge_model": "qwen/qwen-2.5-72b-instruct",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "AI-Powered Extraction (Docling + Semantic Chunking)"
+}
