@@ -1,0 +1,59 @@
+{
+  "evaluations": [
+    {
+      "model": "google/gemini-2.0-flash-lite-001",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 9,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 8,
+        "conciseness": 8,
+        "creativity": 8
+      },
+      "weighted_total": 90.2,
+      "feedback": "The response is highly accurate, complete, and relevant to the document. It provides a clear and structured summary, with a good depth of analysis. The technical details are correct, and the actionable insights are practical. The response is concise and offers some creative connections."
+    },
+    {
+      "model": "openai/gpt-3.5-turbo",
+      "scores": {
+        "accuracy": 8,
+        "completeness": 8,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 8,
+        "coherence": 8,
+        "technical_accuracy": 8,
+        "actionability": 7,
+        "conciseness": 8,
+        "creativity": 6
+      },
+      "weighted_total": 79.6,
+      "feedback": "The response is generally accurate and covers the key points of the document. It is well-structured and relevant, but lacks some depth and creativity compared to the other models. The actionable insights are practical, but could be more detailed."
+    },
+    {
+      "model": "anthropic/claude-3-haiku",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 9,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 8,
+        "conciseness": 8,
+        "creativity": 8
+      },
+      "weighted_total": 90.2,
+      "feedback": "The response is highly accurate, complete, and relevant to the document. It is well-organized and provides a thorough summary with good depth of analysis. The technical details are correct, and the actionable insights are practical. The response is concise and offers some creative connections."
+    }
+  ],
+  "judge_model": "qwen/qwen-2.5-72b-instruct",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "Simple Text Extraction (pdfplumber)"
+}

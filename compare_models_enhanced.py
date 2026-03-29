@@ -7,6 +7,7 @@ Supports two extraction methods: Simple and AI-Powered (Docling + Semantic Chunk
 import os
 import sys
 import json
+import base64
 import requests
 from pathlib import Path
 from typing import Optional, List, Dict, Tuple
@@ -36,6 +37,12 @@ try:
     DOCLING_AVAILABLE = True
 except ImportError:
     DOCLING_AVAILABLE = False
+
+try:
+    import fitz  # PyMuPDF
+    PYMUPDF_AVAILABLE = True
+except ImportError:
+    PYMUPDF_AVAILABLE = False
 
 
 # 10 Evaluation Criteria with Weights (Total: 100 points)
@@ -156,11 +163,57 @@ def extract_text_docling(pdf_path: str) -> Tuple[str, List[str]]:
         raise ValueError(f"Error with Docling extraction: {str(e)}")
 
 
+def extract_pdf_as_images(pdf_path: str, max_pages: int = 10) -> List[str]:
+    """
+    METHOD 3: Convert each PDF page to a base64-encoded PNG image.
+    Pages are sent directly to the model without any text extraction,
+    letting the model read the document visually (requires a vision-capable model).
+
+    Args:
+        pdf_path:  Path to the PDF file
+        max_pages: Maximum number of pages to convert (default 10)
+
+    Returns:
+        List of base64-encoded PNG strings, one per page
+    """
+    if not PYMUPDF_AVAILABLE:
+        raise ImportError(
+            "PyMuPDF is not installed. Install with: pip install pymupdf"
+        )
+
+    if not os.path.exists(pdf_path):
+        raise FileNotFoundError(f"PDF file not found: {pdf_path}")
+
+    try:
+        doc = fitz.open(pdf_path)
+        total_pages = len(doc)
+        pages_to_render = min(total_pages, max_pages)
+
+        if total_pages > max_pages:
+            print(f"   ⚠️  PDF has {total_pages} pages; sending first {max_pages} only.")
+
+        images = []
+        for page_num in range(pages_to_render):
+            page = doc[page_num]
+            # 2× zoom gives ~150 dpi — good balance of quality vs. token cost
+            mat = fitz.Matrix(2, 2)
+            pix = page.get_pixmap(matrix=mat)
+            img_bytes = pix.tobytes("png")
+            images.append(base64.b64encode(img_bytes).decode("utf-8"))
+
+        doc.close()
+        return images
+
+    except Exception as e:
+        raise ValueError(f"Error converting PDF to images: {str(e)}")
+
+
 def query_openrouter(
     prompt: str,
     model: str,
     api_key: str,
-    system_prompt: Optional[str] = None
+    system_prompt: Optional[str] = None,
+    images: Optional[List[str]] = None
 ) -> Dict:
     """Send prompt to OpenRouter API and get model response."""
     url = "https://openrouter.ai/api/v1/chat/completions"
@@ -174,7 +227,18 @@ def query_openrouter(
     messages = []
     if system_prompt:
         messages.append({"role": "system", "content": system_prompt})
-    messages.append({"role": "user", "content": prompt})
+
+    if images:
+        # Multimodal message: text instruction followed by one image block per page
+        content: List[Dict] = [{"type": "text", "text": prompt}]
+        for b64_img in images:
+            content.append({
+                "type": "image_url",
+                "image_url": {"url": f"data:image/png;base64,{b64_img}"}
+            })
+        messages.append({"role": "user", "content": content})
+    else:
+        messages.append({"role": "user", "content": prompt})
     
     payload = {
         "model": model,
@@ -704,6 +768,265 @@ def generate_html_report(responses: List[Dict], evaluations: Dict, extraction_me
     return html
 
 
+def generate_combined_html_report(all_results: List[Dict]) -> str:
+    """
+    Generate a single combined HTML report for all documents and extraction methods.
+
+    Args:
+        all_results: list of dicts, each containing:
+            - doc_name: document stem name
+            - method: 'simple' or 'docling'
+            - extraction_method: human-readable method name
+            - responses: list of all model response dicts
+            - evaluations: evaluation results dict
+    """
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    # Group results by document name, preserving insertion order
+    docs_map: Dict[str, List] = {}
+    for r in all_results:
+        dn = r["doc_name"]
+        if dn not in docs_map:
+            docs_map[dn] = []
+        docs_map[dn].append(r)
+
+    doc_names = list(docs_map.keys())
+    num_docs = len(doc_names)
+    num_runs = len(all_results)
+
+    doc_tab_buttons_html = ""
+    doc_panels_html = ""
+
+    for doc_idx, doc_name in enumerate(doc_names):
+        doc_results = docs_map[doc_name]
+        is_first_doc = doc_idx == 0
+        doc_active_cls = "active" if is_first_doc else ""
+        doc_display = "block" if is_first_doc else "none"
+
+        doc_tab_buttons_html += (
+            f'<button class="doc-tab {doc_active_cls}" '
+            f'onclick="showDoc(event, \'doc-{doc_idx}\')">{doc_name}</button>\n'
+        )
+
+        method_tab_buttons_html = ""
+        method_panels_html = ""
+
+        for m_idx, result in enumerate(doc_results):
+            is_first_method = m_idx == 0
+            method_active_cls = "active" if is_first_method else ""
+            method_display = "block" if is_first_method else "none"
+            _method_labels = {"simple": "Simple", "docling": "Docling AI", "raw": "Raw (Direct)"}
+            method_label = _method_labels.get(result["method"], result["method"].title())
+
+            method_tab_buttons_html += (
+                f'<button class="method-tab {method_active_cls}" '
+                f'onclick="showMethod(event, \'doc-{doc_idx}\', \'method-{doc_idx}-{m_idx}\')">'
+                f'{method_label}</button>\n'
+            )
+
+            evals = result["evaluations"]
+            eval_items = evals.get("evaluations", [])
+            sorted_evals = sorted(eval_items, key=lambda x: x["weighted_total"], reverse=True)
+            judge_model_name = evals.get("judge_model", "Unknown")
+            is_mock = evals.get("is_mock", False)
+
+            # Ranking cards
+            rank_labels = ["🥇 RANK #1", "🥈 RANK #2", "🥉 RANK #3"]
+            rank_classes = ["rank-1", "rank-2", "rank-3"]
+            cards_html = ""
+            for rank_i, eval_item in enumerate(sorted_evals):
+                rl = rank_labels[rank_i] if rank_i < 3 else f"RANK #{rank_i + 1}"
+                rc = rank_classes[rank_i] if rank_i < 3 else "rank-other"
+                cards_html += (
+                    f'<div class="card {rc}">'
+                    f'<div class="rank-badge">{rl}</div>'
+                    f'<div class="model-name">{eval_item["model"]}</div>'
+                    f'<div class="score-value">{eval_item["weighted_total"]:.2f}</div>'
+                    f'<div class="score-label">/ 100 points</div>'
+                    f'<p class="feedback">{eval_item["feedback"]}</p>'
+                    f'</div>'
+                )
+
+            # Heatmap table
+            crit_headers_html = "".join(
+                f"<th>{c.replace('_', ' ').title()}</th>"
+                for c in EVALUATION_CRITERIA.keys()
+            )
+            heatmap_rows_html = ""
+            for eval_item in eval_items:
+                cells = ""
+                for crit in EVALUATION_CRITERIA.keys():
+                    score = eval_item["scores"].get(crit, 0)
+                    hue = int(score * 12 + 120)
+                    cells += (
+                        f'<td class="heatmap-cell" style="color:hsl({hue},70%,42%)">'
+                        f'{score}</td>'
+                    )
+                heatmap_rows_html += (
+                    f"<tr><td class='model-col'><strong>{eval_item['model']}</strong></td>"
+                    f"{cells}"
+                    f"<td class='total-col'><strong>{eval_item['weighted_total']:.2f}</strong></td></tr>"
+                )
+
+            # Model response tabs
+            resp_tab_btns_html = ""
+            resp_panels_html = ""
+            for resp_i, resp in enumerate(result["responses"]):
+                resp_active_cls = "active" if resp_i == 0 else ""
+                resp_display_style = "block" if resp_i == 0 else "none"
+                model_name_str = resp.get("model", f"Model {resp_i + 1}")
+                content = (
+                    resp.get("content", "")
+                    if resp.get("success")
+                    else f"Error: {resp.get('error', 'Unknown error')}"
+                )
+                content_esc = (
+                    content
+                    .replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;")
+                )
+                resp_tab_btns_html += (
+                    f'<button class="resp-tab {resp_active_cls}" '
+                    f'onclick="showResp(event, \'resp-{doc_idx}-{m_idx}-{resp_i}\')">'
+                    f'{model_name_str}</button>'
+                )
+                resp_panels_html += (
+                    f'<div id="resp-{doc_idx}-{m_idx}-{resp_i}" class="resp-panel" '
+                    f'style="display:{resp_display_style}"><pre>{content_esc}</pre></div>'
+                )
+
+            mock_badge_html = (
+                '<span class="mock-badge">⚠️ Demo Mode (Mock Evaluation)</span>'
+                if is_mock else ""
+            )
+
+            method_panels_html += f"""
+            <div id="method-{doc_idx}-{m_idx}" class="method-panel" style="display:{method_display}">
+                <div class="method-meta">
+                    <span class="method-label">{result['extraction_method']}</span>
+                    <span class="judge-label">Judge: <strong>{judge_model_name}</strong></span>
+                    {mock_badge_html}
+                </div>
+                <div class="cards-grid">{cards_html}</div>
+                <h3>Detailed Scores Heatmap</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Model</th>{crit_headers_html}<th>Total</th></tr></thead>
+                        <tbody>{heatmap_rows_html}</tbody>
+                    </table>
+                </div>
+                <h3>Model Responses</h3>
+                <div class="resp-tabs">{resp_tab_btns_html}</div>
+                {resp_panels_html}
+            </div>"""
+
+        show_method_tabs = "flex" if len(doc_results) > 1 else "none"
+        doc_panels_html += f"""
+        <div id="doc-{doc_idx}" class="doc-panel" style="display:{doc_display}">
+            <div class="method-tabs-row" style="display:{show_method_tabs}">
+                {method_tab_buttons_html}
+            </div>
+            {method_panels_html}
+        </div>"""
+
+    show_doc_tabs = "flex" if num_docs > 1 else "none"
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Comparison Report</title>
+    <style>
+        *, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
+        body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f1f5f9; color: #1e293b; min-height: 100vh; }}
+        header {{ background: #0f172a; color: white; padding: 2.5rem 2rem; text-align: center; }}
+        header h1 {{ font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.02em; }}
+        .header-meta {{ color: #94a3b8; font-size: 0.875rem; }}
+        .container {{ max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; }}
+        .doc-tabs-row {{ display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; overflow-x: auto; }}
+        .doc-tab {{ padding: 0.75rem 1.75rem; background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; font-size: 0.95rem; font-weight: 600; color: #64748b; margin-bottom: -2px; white-space: nowrap; }}
+        .doc-tab:hover {{ color: #2563eb; }}
+        .doc-tab.active {{ color: #2563eb; border-bottom-color: #2563eb; }}
+        .method-tabs-row {{ display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }}
+        .method-tab {{ padding: 0.5rem 1.25rem; background: #e2e8f0; border: none; border-radius: 9999px; cursor: pointer; font-size: 0.875rem; font-weight: 600; color: #64748b; }}
+        .method-tab:hover {{ background: #cbd5e1; }}
+        .method-tab.active {{ background: #2563eb; color: white; }}
+        .method-meta {{ display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2rem; flex-wrap: wrap; }}
+        .method-label {{ background: #dbeafe; color: #1d4ed8; padding: 0.3rem 0.8rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }}
+        .judge-label {{ color: #64748b; font-size: 0.85rem; }}
+        .mock-badge {{ background: #fef3c7; color: #92400e; padding: 0.3rem 0.8rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }}
+        .cards-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem; }}
+        .card {{ background: white; padding: 1.75rem; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border-top: 4px solid #e2e8f0; }}
+        .rank-1 {{ border-top-color: #f59e0b; }}
+        .rank-2 {{ border-top-color: #94a3b8; }}
+        .rank-3 {{ border-top-color: #f97316; }}
+        .rank-badge {{ font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; margin-bottom: 0.75rem; }}
+        .rank-1 .rank-badge {{ color: #d97706; }}
+        .rank-2 .rank-badge {{ color: #64748b; }}
+        .rank-3 .rank-badge {{ color: #c2410c; }}
+        .model-name {{ font-size: 0.95rem; font-weight: 700; color: #0f172a; margin-bottom: 1rem; word-break: break-all; }}
+        .score-value {{ font-size: 3rem; font-weight: 900; color: #2563eb; line-height: 1; letter-spacing: -0.04em; }}
+        .score-label {{ font-size: 0.8rem; color: #94a3b8; margin-top: 0.25rem; margin-bottom: 1rem; }}
+        .feedback {{ font-size: 0.85rem; color: #64748b; line-height: 1.65; border-top: 1px solid #f1f5f9; padding-top: 1rem; }}
+        h3 {{ font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 1rem; }}
+        .table-wrap {{ overflow-x: auto; margin-bottom: 2.5rem; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }}
+        table {{ width: 100%; border-collapse: collapse; background: white; }}
+        th, td {{ padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #f8fafc; font-size: 0.875rem; white-space: nowrap; }}
+        th {{ background: #f8fafc; font-weight: 700; color: #64748b; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }}
+        tr:last-child td {{ border-bottom: none; }}
+        .heatmap-cell {{ text-align: center; font-weight: 800; font-size: 1rem; }}
+        .model-col {{ font-size: 0.9rem; min-width: 180px; }}
+        .total-col {{ font-size: 1rem; min-width: 80px; }}
+        .resp-tabs {{ display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0; }}
+        .resp-tab {{ padding: 0.5rem 1rem; background: #e2e8f0; border: none; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 0.78rem; font-weight: 600; color: #64748b; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+        .resp-tab.active {{ background: white; color: #2563eb; box-shadow: 0 -2px 6px rgba(0,0,0,0.06); }}
+        .resp-panel {{ background: white; padding: 1.5rem; border-radius: 0 8px 8px 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 2.5rem; }}
+        .resp-panel pre {{ white-space: pre-wrap; word-wrap: break-word; font-size: 0.875rem; line-height: 1.75; color: #334155; font-family: inherit; }}
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🤖 Model Comparison Report</h1>
+        <p class="header-meta">
+            Generated: {timestamp}
+            &nbsp;&bull;&nbsp; {num_runs} comparison run(s)
+            &nbsp;&bull;&nbsp; {num_docs} document(s)
+        </p>
+    </header>
+    <div class="container">
+        <div class="doc-tabs-row" style="display:{show_doc_tabs}">
+            {doc_tab_buttons_html}
+        </div>
+        {doc_panels_html}
+    </div>
+    <script>
+        function showDoc(evt, docId) {{
+            document.querySelectorAll('.doc-panel').forEach(function(p) {{ p.style.display = 'none'; }});
+            document.querySelectorAll('.doc-tab').forEach(function(t) {{ t.classList.remove('active'); }});
+            document.getElementById(docId).style.display = 'block';
+            evt.currentTarget.classList.add('active');
+        }}
+        function showMethod(evt, docId, methodId) {{
+            var docPanel = document.getElementById(docId);
+            docPanel.querySelectorAll('.method-panel').forEach(function(p) {{ p.style.display = 'none'; }});
+            docPanel.querySelectorAll('.method-tab').forEach(function(t) {{ t.classList.remove('active'); }});
+            document.getElementById(methodId).style.display = 'block';
+            evt.currentTarget.classList.add('active');
+        }}
+        function showResp(evt, respId) {{
+            var methodPanel = evt.currentTarget.closest('.method-panel');
+            methodPanel.querySelectorAll('.resp-panel').forEach(function(p) {{ p.style.display = 'none'; }});
+            methodPanel.querySelectorAll('.resp-tab').forEach(function(t) {{ t.classList.remove('active'); }});
+            document.getElementById(respId).style.display = 'block';
+            evt.currentTarget.classList.add('active');
+        }}
+    </script>
+</body>
+</html>"""
+
+
 def save_outputs(responses: List[Dict], evaluations: Dict, extraction_method: str, output_dir: str):
     """Save model outputs and evaluations to files."""
     os.makedirs(output_dir, exist_ok=True)
@@ -742,15 +1065,7 @@ def save_outputs(responses: List[Dict], evaluations: Dict, extraction_method: st
         f.write(f"- **Extraction Method:** {extraction_method}\n\n")
         f.write(markdown_results)
         
-    # Generate and save visual HTML report
-    doc_name = Path(output_dir).parent.name
-    html_report = generate_html_report(responses, evaluations, extraction_method, doc_name)
-    html_filename = f"{output_dir}/report.html"
-    with open(html_filename, 'w') as f:
-        f.write(html_report)
-    
     print(f"\n💾 Outputs saved to: {output_dir}/")
-    print(f"   - report.html (Visual HTML Report)")
     print(f"   - comparison_report.md (Markdown Summary)")
 
 
@@ -763,12 +1078,13 @@ def run_comparison_for_document(
     api_key_2: str,
     judge_model: str,
     base_output_dir: str
-):
+) -> List[Dict]:
     """Run the full model comparison pipeline for a single PDF document."""
     doc_name = Path(pdf_path).stem
     doc_output_dir = os.path.join(base_output_dir, doc_name)
     os.makedirs(doc_output_dir, exist_ok=True)
 
+    results = []
     for method, method_name in methods_to_run:
         print(f"\n{'='*100}")
         print(f"🚀 Running comparison with: {method_name}")
@@ -778,16 +1094,22 @@ def run_comparison_for_document(
         os.makedirs(method_dir, exist_ok=True)
 
         # Extract PDF content
-        print(f"\n📄 Extracting text from: {pdf_path}")
+        print(f"\n📄 Processing PDF: {pdf_path}")
 
+        pdf_images = None
         if method == "simple":
             pdf_content = extract_text_simple(pdf_path)
             print(f"   ✓ Extracted {len(pdf_content)} characters")
-        else:  # docling
+        elif method == "docling":
             markdown_text, chunks = extract_text_docling(pdf_path)
             pdf_content = markdown_text
             print(f"   ✓ Extracted {len(markdown_text)} characters in Markdown format")
             print(f"   ✓ Created {len(chunks)} semantic chunks")
+        else:  # raw
+            print("   📷 Converting pages to images (no text extraction)...")
+            pdf_images = extract_pdf_as_images(pdf_path)
+            pdf_content = "Please analyze the document shown in the page image(s) provided."
+            print(f"   ✓ Converted {len(pdf_images)} page(s) to images for direct model input")
 
         # Query each model — switch to second API key after querying model 2
         print("\n🤖 Querying models...")
@@ -796,7 +1118,7 @@ def run_comparison_for_document(
         for i, model in enumerate(models, 1):
             print(f"   [{i}/{len(models)}] Querying {model}...", end=" ", flush=True)
             current_key = api_key if i <= 2 else api_key_2
-            result = query_openrouter(pdf_content, model, current_key, system_prompt)
+            result = query_openrouter(pdf_content, model, current_key, system_prompt, images=pdf_images)
             responses.append(result)
 
             if result["success"]:
@@ -823,21 +1145,32 @@ def run_comparison_for_document(
 
         # Save outputs to the specific method directory
         save_outputs(responses, evaluations, method_name, method_dir)
+        results.append({
+            "doc_name": doc_name,
+            "method": method,
+            "extraction_method": method_name,
+            "responses": responses,
+            "evaluations": evaluations,
+        })
+
+    return results
 
 
 def main():
     """Main function to run enhanced model comparison on one or more PDFs."""
     if len(sys.argv) < 2:
-        print("Usage: python compare_models_enhanced.py <pdf1> [pdf2 ...] [--method simple|docling|both] [--judge <model>]")
+        print("Usage: python compare_models_enhanced.py <pdf1> [pdf2 ...] [--method simple|docling|both|raw] [--judge <model>]")
         print("\nExamples:")
         print("  python compare_models_enhanced.py model_inputs/machine_learning.pdf")
         print("  python compare_models_enhanced.py model_inputs/machine_learning.pdf --method simple")
         print("  python compare_models_enhanced.py model_inputs/*.pdf --method both")
+        print("  python compare_models_enhanced.py doc1.pdf doc2.pdf --method raw")
         print("  python compare_models_enhanced.py doc1.pdf doc2.pdf --judge anthropic/claude-3-opus")
         print("\nExtraction Methods:")
         print("  simple  - Fast text extraction with pdfplumber")
         print("  docling - AI-powered extraction with semantic chunking (requires docling)")
-        print("  both    - Run both methods and compare (default)")
+        print("  both    - Run both simple and docling methods and compare (default)")
+        print("  raw     - Send PDF pages directly as images; no text extraction (requires vision-capable models and pymupdf)")
         print("\nConfiguration:")
         print("  - Edit models.txt to specify 3 models to compare")
         print("  - Edit system_prompt.txt to customize the analysis prompt")
@@ -867,8 +1200,8 @@ def main():
         sys.exit(1)
 
     # Validate extraction method
-    if extraction_method not in ["simple", "docling", "both"]:
-        print(f"Error: Invalid extraction method '{extraction_method}'. Use: simple, docling, or both")
+    if extraction_method not in ["simple", "docling", "both", "raw"]:
+        print(f"Error: Invalid extraction method '{extraction_method}'. Use: simple, docling, both, or raw")
         sys.exit(1)
 
     if extraction_method in ["docling", "both"] and not DOCLING_AVAILABLE:
@@ -879,6 +1212,10 @@ def main():
         else:
             print("Will only run simple extraction method.")
             extraction_method = "simple"
+
+    if extraction_method == "raw" and not PYMUPDF_AVAILABLE:
+        print("⚠️  Error: PyMuPDF is required for --method raw. Install with: pip install pymupdf")
+        sys.exit(1)
 
     # Get API keys
     api_key = os.getenv("OPENROUTER_API_KEY")
@@ -919,14 +1256,17 @@ def main():
             methods_to_run.append(("simple", "Simple Text Extraction (pdfplumber)"))
         if extraction_method in ["docling", "both"]:
             methods_to_run.append(("docling", "AI-Powered Extraction (Docling + Semantic Chunking)"))
+        if extraction_method == "raw":
+            methods_to_run.append(("raw", "Raw PDF (Direct Image Input)"))
 
         # Process each document
+        all_results = []
         for doc_idx, pdf_path in enumerate(pdf_paths, 1):
             print(f"\n{'#'*100}")
             print(f"📂 DOCUMENT {doc_idx}/{len(pdf_paths)}: {pdf_path}")
             print(f"{'#'*100}")
 
-            run_comparison_for_document(
+            doc_results = run_comparison_for_document(
                 pdf_path=pdf_path,
                 methods_to_run=methods_to_run,
                 models=models,
@@ -936,8 +1276,18 @@ def main():
                 judge_model=judge_model,
                 base_output_dir=base_output_dir
             )
+            all_results.extend(doc_results)
 
         print("\n✅ All documents processed!")
+
+        # Generate a single combined HTML report for the whole run
+        if all_results:
+            html_path = os.path.join(base_output_dir, "report.html")
+            combined_html = generate_combined_html_report(all_results)
+            with open(html_path, "w") as f:
+                f.write(combined_html)
+            print(f"\n🌐 Combined HTML report: {html_path}")
+
         print(f"\n💡 Results are saved in: {base_output_dir}")
 
     except Exception as e:
