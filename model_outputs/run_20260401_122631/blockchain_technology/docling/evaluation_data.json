@@ -1,0 +1,59 @@
+{
+  "evaluations": [
+    {
+      "model": "google/gemini-2.0-flash-lite-001",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 9,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 9,
+        "conciseness": 8,
+        "creativity": 8
+      },
+      "weighted_total": 89.1,
+      "feedback": "The response is highly accurate, complete, and technically sound. It provides a thorough and well-structured overview with practical recommendations. The only minor improvement could be in conciseness, as it is slightly verbose at times."
+    },
+    {
+      "model": "openai/gpt-3.5-turbo",
+      "scores": {
+        "accuracy": 8,
+        "completeness": 8,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 8,
+        "coherence": 8,
+        "technical_accuracy": 8,
+        "actionability": 8,
+        "conciseness": 8,
+        "creativity": 7
+      },
+      "weighted_total": 79.2,
+      "feedback": "The response is accurate and relevant, covering key concepts and technologies. It provides practical recommendations and is well-organized. While it is thorough, it could benefit from a bit more depth and creativity in its insights."
+    },
+    {
+      "model": "anthropic/claude-3-haiku",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 8,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 8,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 8,
+        "conciseness": 9,
+        "creativity": 7
+      },
+      "weighted_total": 85.2,
+      "feedback": "The response is highly accurate, clear, and relevant. It covers key concepts and technologies comprehensively. The recommendations are practical, and the structure is coherent. It could benefit from a bit more depth and creativity in its insights."
+    }
+  ],
+  "judge_model": "qwen/qwen-2.5-72b-instruct",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "AI-Powered Extraction (Docling + Semantic Chunking)"
+}

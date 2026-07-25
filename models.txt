@@ -1,7 +1,8 @@
 # OpenRouter Model Configuration
-# Add 3 model names from OpenRouter (one per line)
+# Add 2 or more model IDs from OpenRouter (one per line).
+# There is no upper limit — add as many models as you want to compare.
 # Example models:
-google/gemini-2.0-flash-lite-001
+inclusionai/ling-3.0-flash:free
 openai/gpt-3.5-turbo
-anthropic/claude-3-haiku
-
+poolside/laguna-s-2.1:free
+poolside/laguna-m.1:free

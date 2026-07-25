@@ -1,0 +1,59 @@
+{
+  "evaluations": [
+    {
+      "model": "google/gemini-2.0-flash-lite-001",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 9,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 8,
+        "conciseness": 9,
+        "creativity": 8
+      },
+      "weighted_total": 87.6,
+      "feedback": "The response is highly accurate, complete, and technically sound. It provides a thorough and clear breakdown of key concepts, important technologies, best practices, and practical applications. The actionability and creativity are also strong, with useful insights and practical steps for implementation."
+    },
+    {
+      "model": "openai/gpt-3.5-turbo",
+      "scores": {
+        "accuracy": 8,
+        "completeness": 8,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 8,
+        "coherence": 8,
+        "technical_accuracy": 8,
+        "actionability": 7,
+        "conciseness": 8,
+        "creativity": 7
+      },
+      "weighted_total": 78.4,
+      "feedback": "The response is accurate and relevant, but slightly less detailed and deep compared to the other models. It provides a clear and concise overview with practical applications and best practices, though it could benefit from more in-depth analysis and insights."
+    },
+    {
+      "model": "anthropic/claude-3-haiku",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 9,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 8,
+        "conciseness": 9,
+        "creativity": 8
+      },
+      "weighted_total": 87.6,
+      "feedback": "The response is highly accurate, complete, and technically sound. It provides a thorough and clear breakdown of key concepts, important technologies, best practices, and practical applications. The actionability and creativity are also strong, with useful insights and practical steps for implementation."
+    }
+  ],
+  "judge_model": "qwen/qwen-2.5-72b-instruct",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "Simple Text Extraction (pdfplumber)"
+}

@@ -1,0 +1,59 @@
+{
+  "evaluations": [
+    {
+      "model": "google/gemini-2.0-flash-lite-001",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 9,
+        "coherence": 8,
+        "technical_accuracy": 9,
+        "actionability": 9,
+        "conciseness": 8,
+        "creativity": 8
+      },
+      "weighted_total": 87.4,
+      "feedback": "The response is highly accurate, complete, and relevant, with a logical flow and clear structure. It covers a wide range of topics and provides actionable insights, though it could be slightly more concise and creative."
+    },
+    {
+      "model": "openai/gpt-3.5-turbo",
+      "scores": {
+        "accuracy": 8,
+        "completeness": 8,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 7,
+        "coherence": 8,
+        "technical_accuracy": 8,
+        "actionability": 8,
+        "conciseness": 8,
+        "creativity": 7
+      },
+      "weighted_total": 80.4,
+      "feedback": "The response is accurate, complete, and relevant, with a good structure and actionability. However, it could benefit from more depth and a bit more creativity in its insights and applications."
+    },
+    {
+      "model": "anthropic/claude-3-haiku",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 8,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 8,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 8,
+        "conciseness": 9,
+        "creativity": 7
+      },
+      "weighted_total": 85.2,
+      "feedback": "The response is accurate, relevant, and well-structured. It provides a good balance of depth and actionability, with clear and concise explanations. A bit more creativity in the insights and applications could enhance the overall quality."
+    }
+  ],
+  "judge_model": "qwen/qwen-2.5-72b-instruct",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "Simple Text Extraction (pdfplumber)"
+}

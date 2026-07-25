@@ -1,0 +1,59 @@
+{
+  "evaluations": [
+    {
+      "model": "google/gemini-2.0-flash-lite-001",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 8,
+        "relevance": 9,
+        "depth": 8,
+        "coherence": 8,
+        "technical_accuracy": 9,
+        "actionability": 8,
+        "conciseness": 8,
+        "creativity": 7
+      },
+      "weighted_total": 84.6,
+      "feedback": "The response is highly accurate, complete, and relevant. It provides a thorough and clear breakdown of the key concepts, technologies, best practices, and practical applications of blockchain technology. The actionability and technical accuracy are strong, and the response is well-structured and coherent. However, it could be slightly more concise and creative in its insights."
+    },
+    {
+      "model": "openai/gpt-3.5-turbo",
+      "scores": {
+        "accuracy": 8,
+        "completeness": 7,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 7,
+        "coherence": 8,
+        "technical_accuracy": 8,
+        "actionability": 7,
+        "conciseness": 8,
+        "creativity": 6
+      },
+      "weighted_total": 74.4,
+      "feedback": "The response is generally accurate and relevant, with a clear and well-structured presentation. However, it lacks some depth in its analysis and could be more comprehensive in covering all aspects of the document. The actionability and creativity are moderate, and it could benefit from more detailed and novel insights."
+    },
+    {
+      "model": "anthropic/claude-3-haiku",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 8,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 8,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 8,
+        "conciseness": 9,
+        "creativity": 7
+      },
+      "weighted_total": 84.9,
+      "feedback": "The response is highly accurate, complete, and relevant. It provides a clear and well-structured summary of the key concepts, technologies, best practices, and practical applications of blockchain technology. The depth of analysis and technical accuracy are strong, and the response is highly coherent and concise. It could benefit from slightly more creative and novel insights."
+    }
+  ],
+  "judge_model": "qwen/qwen-2.5-72b-instruct",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "AI-Powered Extraction (Docling + Semantic Chunking)"
+}

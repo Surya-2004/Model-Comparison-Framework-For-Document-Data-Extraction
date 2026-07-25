@@ -1,0 +1,59 @@
+{
+  "evaluations": [
+    {
+      "model": "google/gemini-2.0-flash-lite-001",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 8,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 8,
+        "conciseness": 8,
+        "creativity": 8
+      },
+      "weighted_total": 88.3,
+      "feedback": "The response is highly accurate, comprehensive, and well-structured. It covers the key concepts, technologies, and practical applications in detail, with actionable insights and best practices. The only area for improvement is slightly more emphasis on the environmental impact of different consensus mechanisms and more creative connections to emerging trends."
+    },
+    {
+      "model": "openai/gpt-3.5-turbo",
+      "scores": {
+        "accuracy": 8,
+        "completeness": 8,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 7,
+        "coherence": 8,
+        "technical_accuracy": 8,
+        "actionability": 7,
+        "conciseness": 8,
+        "creativity": 7
+      },
+      "weighted_total": 77.6,
+      "feedback": "The response is accurate and relevant, covering the key concepts and applications well. However, it could benefit from a more detailed discussion of the environmental impact of different consensus mechanisms and more practical, actionable insights. The content is clear but could be more in-depth and creative."
+    },
+    {
+      "model": "anthropic/claude-3-haiku",
+      "scores": {
+        "accuracy": 8,
+        "completeness": 8,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 7,
+        "coherence": 8,
+        "technical_accuracy": 8,
+        "actionability": 7,
+        "conciseness": 9,
+        "creativity": 7
+      },
+      "weighted_total": 78.3,
+      "feedback": "The response is accurate and well-structured, covering the essential aspects of blockchain technology. It provides a good balance of technical details and practical applications. However, it could benefit from a more detailed discussion of the environmental impact of different consensus mechanisms and more creative connections to emerging trends. The content is concise and clear."
+    }
+  ],
+  "judge_model": "qwen/qwen-2.5-72b-instruct",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "Simple Text Extraction (pdfplumber)"
+}

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Comparison Report</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f1f5f9; color: #1e293b; min-height: 100vh; }
+        header { background: #0f172a; color: white; padding: 2.5rem 2rem; text-align: center; }
+        header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+        .header-meta { color: #94a3b8; font-size: 0.875rem; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; }
+        .doc-tabs-row { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; overflow-x: auto; }
+        .doc-tab { padding: 0.75rem 1.75rem; background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; font-size: 0.95rem; font-weight: 600; color: #64748b; margin-bottom: -2px; white-space: nowrap; }
+        .doc-tab:hover { color: #2563eb; }
+        .doc-tab.active { color: #2563eb; border-bottom-color: #2563eb; }
+        .method-tabs-row { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .method-tab { padding: 0.5rem 1.25rem; background: #e2e8f0; border: none; border-radius: 9999px; cursor: pointer; font-size: 0.875rem; font-weight: 600; color: #64748b; }
+        .method-tab:hover { background: #cbd5e1; }
+        .method-tab.active { background: #2563eb; color: white; }
+        .method-meta { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .method-label { background: #dbeafe; color: #1d4ed8; padding: 0.3rem 0.8rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
+        .judge-label { color: #64748b; font-size: 0.85rem; }
+        .mock-badge { background: #fef3c7; color: #92400e; padding: 0.3rem 0.8rem; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 2.5rem; }
+        .card { background: white; padding: 1.75rem; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); border-top: 4px solid #e2e8f0; }
+        .rank-1 { border-top-color: #f59e0b; }
+        .rank-2 { border-top-color: #94a3b8; }
+        .rank-3 { border-top-color: #f97316; }
+        .rank-badge { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; margin-bottom: 0.75rem; }
+        .rank-1 .rank-badge { color: #d97706; }
+        .rank-2 .rank-badge { color: #64748b; }
+        .rank-3 .rank-badge { color: #c2410c; }
+        .model-name { font-size: 0.95rem; font-weight: 700; color: #0f172a; margin-bottom: 1rem; word-break: break-all; }
+        .score-value { font-size: 3rem; font-weight: 900; color: #2563eb; line-height: 1; letter-spacing: -0.04em; }
+        .score-label { font-size: 0.8rem; color: #94a3b8; margin-top: 0.25rem; margin-bottom: 1rem; }
+        .feedback { font-size: 0.85rem; color: #64748b; line-height: 1.65; border-top: 1px solid #f1f5f9; padding-top: 1rem; }
+        h3 { font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 1rem; }
+        .table-wrap { overflow-x: auto; margin-bottom: 2.5rem; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #f8fafc; font-size: 0.875rem; white-space: nowrap; }
+        th { background: #f8fafc; font-weight: 700; color: #64748b; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+        tr:last-child td { border-bottom: none; }
+        .heatmap-cell { text-align: center; font-weight: 800; font-size: 1rem; }
+        .model-col { font-size: 0.9rem; min-width: 180px; }
+        .total-col { font-size: 1rem; min-width: 80px; }
+        .resp-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0; }
+        .resp-tab { padding: 0.5rem 1rem; background: #e2e8f0; border: none; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 0.78rem; font-weight: 600; color: #64748b; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .resp-tab.active { background: white; color: #2563eb; box-shadow: 0 -2px 6px rgba(0,0,0,0.06); }
+        .resp-panel { background: white; padding: 1.5rem; border-radius: 0 8px 8px 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 2.5rem; }
+        .resp-panel pre { white-space: pre-wrap; word-wrap: break-word; font-size: 0.875rem; line-height: 1.75; color: #334155; font-family: inherit; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🤖 Model Comparison Report</h1>
+        <p class="header-meta">
+            Generated: 2026-03-31 12:30:41
+            &nbsp;&bull;&nbsp; 2 comparison run(s)
+            &nbsp;&bull;&nbsp; 1 document(s)
+        </p>
+    </header>
+    <div class="container">
+        <div class="doc-tabs-row" style="display:none">
+            <button class="doc-tab active" onclick="showDoc(event, 'doc-0')">blockchain_technology</button>
+
+        </div>
+        
+        <div id="doc-0" class="doc-panel" style="display:block">
+            <div class="method-tabs-row" style="display:flex">
+                <button class="method-tab active" onclick="showMethod(event, 'doc-0', 'method-0-0')">Simple</button>
+<button class="method-tab " onclick="showMethod(event, 'doc-0', 'method-0-1')">Docling AI</button>
+
+            </div>
+            
+            <div id="method-0-0" class="method-panel" style="display:block">
+                <div class="method-meta">
+                    <span class="method-label">Simple Text Extraction (pdfplumber)</span>
+                    <span class="judge-label">Judge: <strong>qwen/qwen-2.5-72b-instruct</strong></span>
+                    
+                </div>
+                <div class="cards-grid"><div class="card rank-1"><div class="rank-badge">🥇 RANK #1</div><div class="model-name">google/gemini-2.0-flash-lite-001</div><div class="score-value">87.40</div><div class="score-label">/ 100 points</div><p class="feedback">The response is highly accurate, complete, and clear. It provides a detailed and structured analysis with practical and actionable insights. The technical details are correct and the content is well-organized. However, it could be slightly more concise and creative in its approach.</p></div><div class="card rank-2"><div class="rank-badge">🥈 RANK #2</div><div class="model-name">anthropic/claude-3-haiku</div><div class="score-value">86.80</div><div class="score-label">/ 100 points</div><p class="feedback">The response is highly accurate, complete, and clear. It provides a well-structured and concise analysis with practical and actionable insights. The technical details are correct, and the content is relevant. However, it could benefit from more creative and novel perspectives to stand out further.</p></div><div class="card rank-3"><div class="rank-badge">🥉 RANK #3</div><div class="model-name">openai/gpt-3.5-turbo</div><div class="score-value">78.00</div><div class="score-label">/ 100 points</div><p class="feedback">The response is accurate and well-structured, covering the key concepts, technologies, and applications of blockchain. However, it lacks some depth and creativity compared to the other responses. The content is relevant and actionable but could benefit from more detailed insights and novel perspectives.</p></div></div>
+                <h3>Detailed Scores Heatmap</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Model</th><th>Accuracy</th><th>Completeness</th><th>Clarity</th><th>Relevance</th><th>Depth</th><th>Coherence</th><th>Technical Accuracy</th><th>Actionability</th><th>Conciseness</th><th>Creativity</th><th>Total</th></tr></thead>
+                        <tbody><tr><td class='model-col'><strong>google/gemini-2.0-flash-lite-001</strong></td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class='total-col'><strong>87.40</strong></td></tr><tr><td class='model-col'><strong>openai/gpt-3.5-turbo</strong></td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(204,70%,42%)">7</td><td class='total-col'><strong>78.00</strong></td></tr><tr><td class='model-col'><strong>anthropic/claude-3-haiku</strong></td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(204,70%,42%)">7</td><td class='total-col'><strong>86.80</strong></td></tr></tbody>
+                    </table>
+                </div>
+                <h3>Model Responses</h3>
+                <div class="resp-tabs"><button class="resp-tab active" onclick="showResp(event, 'resp-0-0-0')">google/gemini-2.0-flash-lite-001</button><button class="resp-tab " onclick="showResp(event, 'resp-0-0-1')">openai/gpt-3.5-turbo</button><button class="resp-tab " onclick="showResp(event, 'resp-0-0-2')">anthropic/claude-3-haiku</button></div>
+                <div id="resp-0-0-0" class="resp-panel" style="display:block"><pre>## Blockchain Technology Overview: Comprehensive Analysis
+
+Here's a detailed analysis of the provided document, covering key concepts, technologies, best practices, and potential applications:
+
+**1. Comprehensive Summary of Key Concepts:**
+
+The document provides a concise introduction to blockchain technology, emphasizing its fundamental principles and applications. Here's a breakdown:
+
+*   **Definition:** Blockchain is a distributed ledger technology (DLT) using cryptography to link blocks of records. Each block contains transaction data, a timestamp, and a cryptographic hash linking it to the previous block.
+*   **Fundamental Concepts:**
+    *   **Decentralization:** No single entity controls the network; data is distributed across multiple nodes, enhancing security and fault tolerance.
+    *   **Immutability:** Once a block is added to the chain, it's virtually impossible to alter its contents due to the cryptographic linking and consensus mechanisms.
+    *   **Transparency:** All transactions are visible to network participants (in public blockchains), promoting trust and accountability.
+*   **Consensus Mechanisms (Methods to validate transactions and add blocks):**
+    *   **Proof of Work (PoW):** Requires "miners" to solve computationally expensive puzzles to validate transactions and earn rewards. This is energy-intensive but secure (e.g., Bitcoin).
+    *   **Proof of Stake (PoS):** Validators are selected based on the number of tokens they "stake" (hold in the network). This is more energy-efficient than PoW (e.g., Ethereum 2.0).
+    *   **Delegated Proof of Stake (DPoS):** Token holders vote for "delegates" to validate transactions; faster and more scalable than PoS (e.g., EOS, TRON).
+*   **Blockchain Types:**
+    *   **Public Blockchains:** Open to anyone, fully decentralized (e.g., Bitcoin, Ethereum). They offer high transparency but typically have slower transaction speeds.
+    *   **Private Blockchains:** Access is restricted, controlled by specific organizations (e.g., Hyperledger Fabric, R3 Corda). They offer faster transaction speeds and enhanced privacy, suitable for enterprise applications.
+*   **Use Cases and Applications:**
+    *   **Cryptocurrencies:** Digital currencies enabling peer-to-peer transactions without intermediaries (e.g., Bitcoin, Ethereum).
+    *   **Smart Contracts:** Self-executing contracts written in code that automate agreements upon meeting predefined conditions eliminating intermediaries.
+    *   **Supply Chain Management:** Tracking products from origin to consumer to verify authenticity, prevent counterfeiting, and enhance transparency (e.g., Walmart, Maersk).
+    *   **Digital Identity:** Secure and portable digital identities, allowing users greater control over their personal data.
+
+**2. Important Technologies Mentioned:**
+
+*   **Cryptography:** Fundamental to blockchain security and data integrity, used for hashing, digital signatures, and encryption.
+*   **Hashing:** Used to generate unique fingerprints (hashes) for each block and link them together.
+*   **Distributed Ledger Technology (DLT):**  The overarching category that includes blockchain; it distributes data across a network, ensuring no single point of failure.
+*   **Bitcoin:**  The first and most well-known cryptocurrency, utilizes Proof of Work (PoW).
+*   **Ethereum:** A blockchain platform that supports smart contracts and Decentralized Applications (dApps). Uses Proof of Stake (PoS)
+*   **Ethereum 2.0:** Upgrade to the Ethereum network with a focus on Proof of Stake (PoS).
+*   **EOS and TRON:** Blockchains utilizing Delegated Proof of Stake (DPoS).
+*   **Hyperledger Fabric and R3 Corda:**  Private blockchain platforms designed for enterprise use.
+*   **Smart Contracts:** Code that automatically executes actions based on predefined conditions.
+*   **Digital Identity Systems:** Systems that securely manage and verify digital identities.
+
+**3. Best Practices and Recommendations (Inferred from the Document):**
+
+*   **Choose the appropriate blockchain type:** Public blockchains for transparency and broader access, or private blockchains for controlled environments and specific organizational needs.
+*   **Select a suitable consensus mechanism:** Consider the trade-offs between security, energy efficiency, and transaction speed when choosing a consensus mechanism (PoW, PoS, DPoS).
+*   **Prioritize security:** Always implement robust security measures, including strong cryptography, secure coding practices for smart contracts, and regular security audits.
+*   **Understand the limitations:**  Be aware of the scalability challenges, potential regulatory hurdles, and limited transaction throughput of some blockchain platforms.
+*   **Start with pilot projects:**  Implement blockchain technology in smaller, well-defined use cases before large-scale deployments to test and refine your approach.
+*   **Focus on real-world problems:** Identify specific problems that blockchain can solve and align your implementation with those objectives.
+*   **Consider interoperability:** Explore ways to enable multiple blockchains and systems to share data more efficiently.
+*   **Stay updated on advancements:** The blockchain landscape is constantly evolving; therefore, ongoing learning and education are essential to stay current with the latest innovations.
+
+**4. Practical Applications and Actionable Insights:**
+
+*   **Supply Chain Management is a Key Opportunity:**
+    *   **Actionable Insight:** Organizations should explore blockchain solutions to enhance transparency in their supply chains.
+    *   **Steps:** Identify key points in their supply chains where traceability is needed (e.g., origin of materials, manufacturing processes, transportation). Evaluate blockchain platforms to integrate into existing supply chain systems. Pilot projects can be implemented to track items from start to finish.
+*   **Smart Contracts for Automation:**
+    *   **Actionable Insight:** Leveraging smart contracts can automate various business processes, reducing costs and increasing efficiency.
+    *   **Steps:** Identify processes that involve contracts or agreements. Determine if specific actions can be automated through smart contract logic. Choose a blockchain platform that supports smart contract development (like Ethereum).
+*   **Digital Identity Management:**
+    *   **Actionable Insight:** Businesses can use blockchain for creating secure and portable digital identities.
+    *   **Steps:** Identify the needs for digital identity in the business operations. Choose a blockchain based digital identity service. This can reduce the reliance on centralized identity providers.
+*   **Further Research is Essential:**
+    *   **Actionable Insight:** The document provides a good overview, but more in-depth research is required to understand specific platforms, protocols, and implementation complexities. It is critical to stay up-to-date with industry news and technical developments.
+    *   **Steps:** Conduct research on relevant blockchain platforms. Explore industry-specific use cases. Participate in blockchain communities to get a better understanding of the ecosystem.
+
+This analysis provides a comprehensive understanding of the document, its core concepts, technologies, and actionable ways to utilize blockchain technology. Further investigation and engagement with the blockchain ecosystem are encouraged to leverage its potential fully.
+</pre></div><div id="resp-0-0-1" class="resp-panel" style="display:none"><pre>1. **Summary of Key Concepts**:
+   - **Blockchain Technology**: Blockchain is a decentralized, distributed ledger technology that records transactions in a secure and immutable way. Each block contains data, a timestamp, and a cryptographic hash of the previous block.
+   - **Fundamental Concepts**: Decentralization ensures no central authority controls the blockchain, immutability makes it extremely difficult to alter recorded data, and transparency allows for all transactions to be visible to network participants.
+   - **Consensus Mechanisms**: Proof of Work (PoW), Proof of Stake (PoS), and Delegated Proof of Stake (DPoS) are consensus algorithms that ensure agreement on the blockchain state.
+   - **Blockchain Types**: Public blockchains like Bitcoin and Ethereum are open and decentralized, while private blockchains like Hyperledger Fabric and R3 Corda provide restricted access for specific organizations.
+   - **Use Cases and Applications**: Cryptocurrencies, smart contracts, supply chain management, and digital identity are some of the practical applications of blockchain technology.
+
+2. **Important Technologies Mentioned**:
+   - **Blockchain**: The overarching technology that enables secure, decentralized, and transparent record-keeping of transactions.
+   - **Cryptocurrencies**: Bitcoin and Ethereum are examples of digital currencies that use blockchain for peer-to-peer transactions.
+   - **Consensus Mechanisms**: Proof of Work (PoW), Proof of Stake (PoS), and Delegated Proof of Stake (DPoS) are key algorithms for reaching agreement on the blockchain.
+   - **Public and Private Blockchains**: Different types of blockchains offering various degrees of access and decentralization for different use cases.
+   - **Smart Contracts**: Self-executing contracts written in code that automatically enforce predefined terms when conditions are met.
+
+3. **Best Practices and Recommendations**:
+   - **Understand Use Case**: Before implementing blockchain technology, analyze if the use case requires decentralization, security, and transparency that blockchain offers.
+   - **Choose the Right Consensus Mechanism**: Select the appropriate consensus model based on the specific requirements of the blockchain network.
+   - **Security Measures**: Implement strong security practices to protect the blockchain network from malicious activities.
+   - **Scalability**: Consider scalability issues, especially for public blockchains, to ensure smooth transaction processing.
+
+4. **Practical Applications**:
+   - **Cryptocurrencies**: Facilitate secure and transparent peer-to-peer transactions without the need for intermediaries.
+   - **Smart Contracts**: Automate contract execution based on predefined conditions, reducing transaction costs and the need for intermediaries.
+   - **Supply Chain Management**: Enhance transparency, traceability, and security in supply chain operations by tracking products from origin to consumer.
+   - **Digital Identity**: Enable secure and portable digital identities for applications like healthcare records, voting systems, and credential verification.
+
+Overall, blockchain technology offers a secure and decentralized way to record transactions with wide-ranging applications in various industries. Understanding the key concepts, technologies, best practices, and practical applications can help organizations leverage blockchain effectively to improve transparency, security, and efficiency in their operations.</pre></div><div id="resp-0-0-2" class="resp-panel" style="display:none"><pre>1. Comprehensive Summary of Key Concepts:
+
+The document provides an overview of blockchain technology, highlighting its fundamental concepts, consensus mechanisms, and different blockchain types. The key concepts are:
+
+Decentralization: Blockchain is a distributed ledger without a central authority controlling the data. This eliminates single points of failure and reduces vulnerability to attacks.
+
+Immutability: Data recorded in a blockchain is extremely difficult to alter, as any change would require modifying all subsequent blocks and gaining consensus from the network.
+
+Transparency: Transactions are visible to all network participants, promoting accountability and trust, especially in public blockchains.
+
+Consensus Mechanisms: The document discusses three main consensus mechanisms - Proof of Work (PoW), Proof of Stake (PoS), and Delegated Proof of Stake (DPoS) - each with their own characteristics and trade-offs in terms of energy consumption, scalability, and security.
+
+Blockchain Types: The document distinguishes between public blockchains (open to anyone) and private blockchains (restricted access, controlled by specific organizations), highlighting their differences in transparency, transaction speeds, and use cases.
+
+2. Important Technologies Mentioned:
+
+- Cryptocurrencies: Bitcoin, Ethereum
+- Smart Contracts
+- Hyperledger Fabric
+- R3 Corda
+- EOS
+- TRON
+
+3. Best Practices and Recommendations:
+
+- For enterprises, consider using private or consortium blockchains (e.g., Hyperledger Fabric, R3 Corda) to balance transparency, privacy, and transaction speed requirements.
+- When choosing a consensus mechanism, consider the trade-offs between energy consumption, scalability, and security (e.g., PoW for high security, PoS or DPoS for improved scalability and reduced energy impact).
+- Ensure robust governance and access control mechanisms for private and consortium blockchains to maintain the desired level of centralization and control.
+- Continuously monitor and evaluate emerging consensus mechanisms and blockchain platforms to stay up-to-date with technological advancements.
+
+4. Practical Applications:
+
+- Cryptocurrencies: Enable peer-to-peer digital transactions without intermediaries.
+- Smart Contracts: Automatically enforce agreements, reducing the need for intermediaries and transaction costs.
+- Supply Chain Management: Track products from origin to consumer, verify authenticity, and ensure ethical sourcing.
+- Digital Identity: Provide secure, portable digital identities where users control their personal data.
+- Healthcare Records: Maintain secure, tamper-evident medical records that can be shared across providers.
+- Voting Systems: Ensure the integrity of voting processes and provide transparency in election results.
+- Credential Verification: Streamline the verification of professional credentials, academic qualifications, and other certifications.
+
+Overall, the document provides a comprehensive overview of blockchain technology, highlighting its key concepts, consensus mechanisms, and various use cases. The insights and recommendations can help organizations assess the suitability of blockchain for their specific needs and guide them towards the most appropriate implementation strategies.</pre></div>
+            </div>
+            <div id="method-0-1" class="method-panel" style="display:none">
+                <div class="method-meta">
+                    <span class="method-label">AI-Powered Extraction (Docling + Semantic Chunking)</span>
+                    <span class="judge-label">Judge: <strong>qwen/qwen-2.5-72b-instruct</strong></span>
+                    
+                </div>
+                <div class="cards-grid"><div class="card rank-1"><div class="rank-badge">🥇 RANK #1</div><div class="model-name">google/gemini-2.0-flash-lite-001</div><div class="score-value">91.70</div><div class="score-label">/ 100 points</div><p class="feedback">The response is highly accurate, comprehensive, and well-structured. It covers all key aspects of blockchain technology and provides actionable insights and recommendations. The depth of analysis and technical accuracy are excellent, making it a valuable resource for understanding blockchain.</p></div><div class="card rank-2"><div class="rank-badge">🥈 RANK #2</div><div class="model-name">openai/gpt-3.5-turbo</div><div class="score-value">80.00</div><div class="score-label">/ 100 points</div><p class="feedback">The response is accurate and covers the key concepts and technologies well. It provides useful recommendations and practical applications, but it could benefit from a bit more depth and detail in some areas. The presentation is clear and concise, and the technical accuracy is solid.</p></div><div class="card rank-3"><div class="rank-badge">🥉 RANK #3</div><div class="model-name">anthropic/claude-3-haiku</div><div class="score-value">80.00</div><div class="score-label">/ 100 points</div><p class="feedback">The response is accurate and covers the key concepts and technologies well. It provides useful recommendations and practical applications, but it could benefit from a bit more depth and detail in some areas. The presentation is clear and concise, and the technical accuracy is solid.</p></div></div>
+                <h3>Detailed Scores Heatmap</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Model</th><th>Accuracy</th><th>Completeness</th><th>Clarity</th><th>Relevance</th><th>Depth</th><th>Coherence</th><th>Technical Accuracy</th><th>Actionability</th><th>Conciseness</th><th>Creativity</th><th>Total</th></tr></thead>
+                        <tbody><tr><td class='model-col'><strong>google/gemini-2.0-flash-lite-001</strong></td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(228,70%,42%)">9</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class='total-col'><strong>91.70</strong></td></tr><tr><td class='model-col'><strong>openai/gpt-3.5-turbo</strong></td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(204,70%,42%)">7</td><td class='total-col'><strong>80.00</strong></td></tr><tr><td class='model-col'><strong>anthropic/claude-3-haiku</strong></td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(216,70%,42%)">8</td><td class="heatmap-cell" style="color:hsl(204,70%,42%)">7</td><td class='total-col'><strong>80.00</strong></td></tr></tbody>
+                    </table>
+                </div>
+                <h3>Model Responses</h3>
+                <div class="resp-tabs"><button class="resp-tab active" onclick="showResp(event, 'resp-0-1-0')">google/gemini-2.0-flash-lite-001</button><button class="resp-tab " onclick="showResp(event, 'resp-0-1-1')">openai/gpt-3.5-turbo</button><button class="resp-tab " onclick="showResp(event, 'resp-0-1-2')">anthropic/claude-3-haiku</button></div>
+                <div id="resp-0-1-0" class="resp-panel" style="display:block"><pre>## Analysis of Blockchain Technology Overview
+
+This document provides a good introductory overview of blockchain technology, covering its fundamental concepts, consensus mechanisms, types, and potential applications. Here's a breakdown:
+
+**1. Comprehensive Summary of Key Concepts:**
+
+*   **Core Definition:** Blockchain is a distributed ledger technology (DLT) using a chain of blocks, each containing data, a timestamp, and a cryptographic hash of the previous block, creating an immutable record.
+*   **Decentralization:** No single entity controls the blockchain; data is distributed across a network of nodes, enhancing security and fault tolerance.
+*   **Immutability:** Once data is confirmed in a block, it cannot be altered easily. Modifying a block requires changing all subsequent blocks and network consensus.
+*   **Transparency:** Transactions are visible to network participants. Public blockchains offer full transaction history, increasing accountability.
+*   **Consensus Mechanisms:** These mechanisms ensure agreement on the validity of transactions and the addition of new blocks to the chain. (See detailed breakdown below)
+*   **Blockchain Types:** Categorizes blockchains based on accessibility and control (Public and Private/Permissioned). (See detailed breakdown below)
+*   **Use Cases and Applications:** Presents a range of potential applications, highlighting both the successes and emerging applications. (See detailed breakdown below)
+
+**2. Important Technologies Mentioned:**
+
+*   **Cryptography:** Underpins the security and immutability of the blockchain, using techniques such as cryptographic hashing, digital signatures, and encryption.
+*   **Distributed Ledger Technology (DLT):** Blockchain is a specific type of DLT, a database distributed across multiple participants or nodes.
+*   **Hashing:** Cryptographic functions used to create the hash, a unique "fingerprint" of the data in a block.
+*   **Timestamping:** Records the time a block was added, ensuring chronological order and data integrity.
+*   **Smart Contracts:** Self-executing contracts written in code, automated agreements triggered when predefined conditions are met.
+*   **Consensus Algorithms (Specific Types):**
+    *   **Proof of Work (PoW):** Used by Bitcoin, involves solving complex puzzles to add new blocks.
+    *   **Proof of Stake (PoS):** Used by Ethereum 2.0, validators are chosen based on their stake in the network.
+    *   **Delegated Proof of Stake (DPoS):** Token holders vote for delegates to validate transactions.
+*   **Specific Blockchain Platforms/Frameworks:**
+    *   **Bitcoin:** The first and most well-known cryptocurrency based on blockchain technology.
+    *   **Ethereum:** A platform for smart contracts and decentralized applications (dApps).
+    *   **EOS:** A DPoS-based blockchain platform.
+    *   **TRON:** Another DPoS-based blockchain platform.
+    *   **Hyperledger Fabric:** A permissioned blockchain framework for enterprise use.
+    *   **R3 Corda:** Another permissioned blockchain platform focused on financial applications.
+
+**3. Best Practices and Recommendations:**
+
+*   **Choosing the Right Blockchain Type:** Consider whether a public or private blockchain best suits the specific needs. Public blockchains offer transparency and decentralization but may have slower transaction speeds. Private blockchains provide more control, privacy, and faster speeds.
+*   **Understanding Consensus Mechanisms:** The choice of consensus mechanism affects security, scalability, and energy efficiency. Evaluate these factors when designing or choosing a blockchain solution.
+    *   **PoW:** Offers robust security but is energy-intensive.
+    *   **PoS:** More energy-efficient and scalable than PoW.
+    *   **DPoS:** Faster and more scalable, but delegates may pose a concentration of power risk.
+*   **Utilizing Smart Contracts Carefully:** Ensure smart contracts are thoroughly audited and tested to prevent vulnerabilities and unintended behavior.
+*   **Data Privacy and Security:** Implement strong security measures to protect data stored on the blockchain, including encryption and access controls, particularly for private blockchains.
+*   **Interoperability:** Consider the need for integrating with other systems and the potential for cross-chain compatibility.
+*   **Scalability:** Evaluate how the performance of the blockchain will scale as data volume and transaction frequency increase.
+*   **Due Diligence:** Perform thorough research before investing in cryptocurrencies, dApps, or blockchain-based solutions.
+
+**4. Practical Applications and Actionable Insights:**
+
+*   **Cryptocurrencies:**
+    *   *Actionable Insight:* Potential for investment, but understand risks. Track market trends using reputable resources. Research altcoins. Explore use of wallets and exchanges.
+    *   *Practical Application:* Participate in DeFi (Decentralized Finance) platforms, trading, staking, and yield farming.
+*   **Smart Contracts:**
+    *   *Actionable Insight:* For businesses, automate processes and create new business models. Explore automating legal agreements, supply chain management, insurance claims, and real estate transactions using smart contracts.
+    *   *Practical Application:* Utilize smart contracts to develop dApps and blockchain based games.
+*   **Supply Chain Management:**
+    *   *Actionable Insight:* Provides increased transparency, traceability, and efficiency. Explore blockchain solutions for tracking products from origin to consumer.
+    *   *Practical Application:* Implement blockchain to reduce counterfeiting and improve supply chain agility.
+*   **Digital Identity:**
+    *   *Actionable Insight:* Enables secure and user controlled access. Reduce the risk of data breaches. Improve user privacy.
+    *   *Practical Application:* Develop or use tools for secure credential verification and management. Create a digital profile.
+*   **Enterprise Solutions:**
+    *   *Actionable Insight:* Evaluate how permissioned blockchains (like Hyperledger Fabric and R3 Corda) can streamline internal workflows and processes within an organization.
+    *   *Practical Application:* Implement blockchain for record keeping, data sharing, and auditing. Collaborate with other organizations on a shared blockchain.
+*   **Healthcare:**
+    *    *Actionable Insight:* Secure patient data and improve the sharing process.
+    *   *Practical Application:* Develop or use blockchain-based healthcare record systems.
+*   **Voting Systems:**
+    *   *Actionable Insight:* Use for decentralized and secure voting.
+    *   *Practical Application:* Implement or participate in blockchain based voting systems.
+
+**Key Takeaways**
+
+The overview provides a good starting point for a high-level understanding of blockchain. The key to successful blockchain implementation involves careful consideration of the specific use case, security requirements, scalability needs, and regulatory considerations. Furthermore, understanding the trade-offs between different blockchain types and consensus mechanisms is essential for making informed decisions. Continuous learning and adaptation are crucial, given the rapid evolution of this technology.
+</pre></div><div id="resp-0-1-1" class="resp-panel" style="display:none"><pre>### Summary of Key Concepts:
+Blockchain technology is a decentralized digital ledger system that stores transaction records in blocks linked together through cryptography. Key concepts associated with blockchain include decentralization (no central authority), immutability (data once recorded cannot be altered), and transparency (all transactions visible to network participants). Different consensus mechanisms like Proof of Work (PoW), Proof of Stake (PoS), and Delegated Proof of Stake (DPoS) are used to validate transactions and secure the network. Blockchain can be categorized into public blockchains (open and decentralized like Bitcoin, Ethereum) and private blockchains (restricted access, controlled by specific entities like Hyperledger Fabric, R3 Corda). Various applications of blockchain include cryptocurrencies, smart contracts, supply chain management, and digital identity management.
+
+### Important Technologies Mentioned:
+1. **Blockchain Technology**: The underlying technology that enables decentralized and secure digital transactions.
+2. **Proof of Work (PoW)**: A consensus mechanism where miners solve complex puzzles to validate transactions.
+3. **Proof of Stake (PoS)**: A consensus mechanism where validators are chosen based on their stake in the network.
+4. **Delegated Proof of Stake (DPoS)**: A consensus mechanism where token holders vote for delegates to validate transactions.
+5. **Public Blockchains**: Open and decentralized blockchains like Bitcoin and Ethereum.
+6. **Private Blockchains**: Restricted access blockchains controlled by specific organizations like Hyperledger Fabric and R3 Corda.
+
+### Best Practices and Recommendations:
+1. **Understand the Use Case**: Before implementing blockchain technology, organizations should clearly define the problem they are trying to solve and assess if blockchain is the right solution.
+2. **Choose the Right Consensus Mechanism**: Select a consensus mechanism based on factors like security, scalability, and energy efficiency that align with the specific use case.
+3. **Emphasize Data Security**: Due to the immutable nature of blockchain, ensuring the security and privacy of data is crucial. Implement robust encryption and access control mechanisms.
+4. **Consider Regulatory Compliance**: Depending on the industry and jurisdiction, compliance with regulations like GDPR may be necessary. Design the blockchain solution with compliance in mind.
+5. **Interoperability and Standards**: Ensure interoperability with existing systems by following industry standards and protocols to facilitate integration with other technologies.
+
+### Practical Applications:
+1. **Cryptocurrencies**: Enable peer-to-peer transactions without intermediaries.
+2. **Smart Contracts**: Automate contract execution and reduce transaction costs in various industries.
+3. **Supply Chain Management**: Enhance transparency and traceability in supply chain processes to combat counterfeiting and ensure ethical sourcing.
+4. **Digital Identity**: Enable secure and portable digital identities for individuals, improving data control and privacy in various sectors like healthcare and voting systems.</pre></div><div id="resp-0-1-2" class="resp-panel" style="display:none"><pre>Here is a comprehensive summary of the key concepts, important technologies, best practices, and practical applications of blockchain technology:
+
+1. Key Concepts:
+   - Decentralization: Blockchain is a distributed ledger with no central authority controlling the data. This eliminates single points of failure and reduces vulnerability to attacks.
+   - Immutability: Once data is recorded in a blockchain, it becomes extremely difficult to alter, as any changes would require modifying all subsequent blocks and gaining consensus from the network.
+   - Transparency: All transactions on a public blockchain are visible to network participants, promoting accountability and trust.
+
+2. Important Technologies:
+   - Consensus Mechanisms:
+     - Proof of Work (PoW): Used by Bitcoin, where miners compete to solve complex mathematical puzzles to add the next block and receive rewards. Energy-intensive but highly secure.
+     - Proof of Stake (PoS): Used by Ethereum 2.0, where validators are chosen based on their stake in the network. More energy-efficient than PoW.
+     - Delegated Proof of Stake (DPoS): Used by EOS and TRON, where token holders vote for delegates who validate transactions. Faster and more scalable than traditional PoS.
+   - Blockchain Types:
+     - Public Blockchains: Open to anyone, fully decentralized, and have high transparency but slower transaction speeds (e.g., Bitcoin, Ethereum).
+     - Private Blockchains: Restricted access, controlled by specific organizations, with faster transactions and more privacy. Used for enterprise applications (e.g., Hyperledger Fabric, R3 Corda).
+
+3. Best Practices and Recommendations:
+   - Carefully select the appropriate consensus mechanism and blockchain type based on the specific use case and requirements (e.g., transaction speed, privacy, scalability).
+   - Ensure robust security measures, including strong cryptography and access controls, to protect the integrity of the blockchain.
+   - Establish clear governance structures and processes to manage the blockchain network and address potential issues.
+   - Continuously monitor and adapt the blockchain infrastructure to address evolving technological and regulatory changes.
+
+4. Practical Applications:
+   - Cryptocurrencies: Digital currencies like Bitcoin and Ethereum enable peer-to-peer transactions without intermediaries.
+   - Smart Contracts: Self-executing contracts that automatically enforce agreements when conditions are met, eliminating intermediaries and reducing transaction costs.
+   - Supply Chain Management: Tracking products from origin to consumer, verifying authenticity, preventing counterfeiting, and ensuring ethical sourcing.
+   - Digital Identity: Secure, portable digital identities where users control their personal data, with applications in healthcare records, voting systems, and credential verification.
+
+Blockchain technology offers a unique and transformative approach to data management, transaction processing, and asset ownership. By leveraging the principles of decentralization, immutability, and transparency, blockchain has the potential to disrupt and optimize various industries, from finance to supply chain management to identity verification. As the technology continues to evolve, organizations should carefully evaluate the potential benefits and challenges of blockchain and consider how it can be strategically integrated into their operations to drive innovation and improve efficiency.</pre></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function showDoc(evt, docId) {
+            document.querySelectorAll('.doc-panel').forEach(function(p) { p.style.display = 'none'; });
+            document.querySelectorAll('.doc-tab').forEach(function(t) { t.classList.remove('active'); });
+            document.getElementById(docId).style.display = 'block';
+            evt.currentTarget.classList.add('active');
+        }
+        function showMethod(evt, docId, methodId) {
+            var docPanel = document.getElementById(docId);
+            docPanel.querySelectorAll('.method-panel').forEach(function(p) { p.style.display = 'none'; });
+            docPanel.querySelectorAll('.method-tab').forEach(function(t) { t.classList.remove('active'); });
+            document.getElementById(methodId).style.display = 'block';
+            evt.currentTarget.classList.add('active');
+        }
+        function showResp(evt, respId) {
+            var methodPanel = evt.currentTarget.closest('.method-panel');
+            methodPanel.querySelectorAll('.resp-panel').forEach(function(p) { p.style.display = 'none'; });
+            methodPanel.querySelectorAll('.resp-tab').forEach(function(t) { t.classList.remove('active'); });
+            document.getElementById(respId).style.display = 'block';
+            evt.currentTarget.classList.add('active');
+        }
+    </script>
+</body>
+</html>
