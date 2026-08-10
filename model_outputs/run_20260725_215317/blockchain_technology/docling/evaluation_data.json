@@ -1,0 +1,76 @@
+{
+  "evaluations": [
+    {
+      "model": "inclusionai/ling-3.0-flash:free",
+      "scores": {
+        "accuracy": 9.5,
+        "completeness": 9.5,
+        "clarity": 9.5,
+        "relevance": 9.5,
+        "depth": 9.5,
+        "coherence": 9.5,
+        "technical_accuracy": 9.5,
+        "actionability": 9.0,
+        "conciseness": 8.5,
+        "creativity": 9.0
+      },
+      "weighted_total": 93.45,
+      "feedback": "Exceptionally thorough and well-structured analysis that captures all document content while adding valuable critical insights (e.g., deprecated terminology, missing quantitative benchmarks, blockchain trilemma). The response goes beyond extraction to provide expert-level synthesis, implicit best practices, and concrete open questions. Minor deductions for conciseness due to length, but every section adds substance without redundancy."
+    },
+    {
+      "model": "openai/gpt-3.5-turbo",
+      "scores": {
+        "accuracy": 7.0,
+        "completeness": 6.0,
+        "clarity": 7.0,
+        "relevance": 8.0,
+        "depth": 5.0,
+        "coherence": 7.0,
+        "technical_accuracy": 7.0,
+        "actionability": 5.0,
+        "conciseness": 6.0,
+        "creativity": 4.0
+      },
+      "weighted_total": 62.9,
+      "feedback": "Covers the main sections but omits notable details (DPoS, private blockchain examples, specific companies). Analysis is largely descriptive with no critical examination of limitations or trade-offs. Recommendations are high-level and not directly actionable. Structure is clear but repetitive in places. No original synthesis or novel connections identified."
+    },
+    {
+      "model": "poolside/laguna-s-2.1:free",
+      "scores": {
+        "accuracy": 9.0,
+        "completeness": 9.0,
+        "clarity": 9.0,
+        "relevance": 9.0,
+        "depth": 8.0,
+        "coherence": 9.0,
+        "technical_accuracy": 9.0,
+        "actionability": 8.0,
+        "conciseness": 8.5,
+        "creativity": 7.0
+      },
+      "weighted_total": 86.2,
+      "feedback": "Strong, well-organized extraction with good coverage of all document sections. Includes useful tables, critical analysis with strengths/limitations/open questions, and practical follow-up recommendations. Technical terminology is precise. Slightly less depth in critical analysis compared to Model 1 (e.g., no mention of deprecated 'Ethereum 2.0' terminology or blockchain trilemma), but still provides meaningful synthesis beyond surface-level summary."
+    },
+    {
+      "model": "poolside/laguna-m.1:free",
+      "scores": {
+        "accuracy": 9.0,
+        "completeness": 9.0,
+        "clarity": 9.0,
+        "relevance": 9.0,
+        "depth": 8.0,
+        "coherence": 9.0,
+        "technical_accuracy": 9.0,
+        "actionability": 8.0,
+        "conciseness": 8.5,
+        "creativity": 7.0
+      },
+      "weighted_total": 86.2,
+      "feedback": "Very similar to Model 3 in quality and structure \u2014 comprehensive, accurate, and well-organized with clear critical analysis. Captures all key document elements and adds practical recommendations. Like Model 3, it misses a few nuanced critiques (e.g., deprecated terminology, consortium blockchains) but delivers solid synthesis and actionable insights. Consistent high performance across all criteria."
+    }
+  ],
+  "judge_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "AI-Powered Extraction (Docling + Semantic Chunking)"
+}

@@ -1,0 +1,59 @@
+{
+  "evaluations": [
+    {
+      "model": "google/gemini-2.0-flash-lite-001",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 9,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 9,
+        "conciseness": 8,
+        "creativity": 8
+      },
+      "weighted_total": 93.2,
+      "feedback": "The response is highly accurate, comprehensive, and well-structured, covering all key aspects of data engineering. It provides a detailed summary of technologies, best practices, and practical applications, making it very actionable and useful."
+    },
+    {
+      "model": "openai/gpt-3.5-turbo",
+      "scores": {
+        "accuracy": 8,
+        "completeness": 8,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 8,
+        "coherence": 8,
+        "technical_accuracy": 8,
+        "actionability": 8,
+        "conciseness": 7,
+        "creativity": 7
+      },
+      "weighted_total": 81.6,
+      "feedback": "The response is accurate and covers the key concepts and technologies, but it lacks some depth and detail compared to the other models. It is well-structured and actionable, but could benefit from more specific examples and insights."
+    },
+    {
+      "model": "anthropic/claude-3-haiku",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 8,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 8,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 8,
+        "conciseness": 8,
+        "creativity": 7
+      },
+      "weighted_total": 88.4,
+      "feedback": "The response is very accurate and well-structured, covering the key concepts and technologies in detail. It provides clear and actionable insights, but could benefit from a bit more depth and creativity in the best practices and practical applications sections."
+    }
+  ],
+  "judge_model": "qwen/qwen-2.5-72b-instruct",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "Simple Text Extraction (pdfplumber)"
+}

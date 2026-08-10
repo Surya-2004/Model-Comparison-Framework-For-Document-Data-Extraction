@@ -1,0 +1,42 @@
+{
+  "evaluations": [
+    {
+      "model": "google/gemini-2.0-flash-lite-001",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 9,
+        "clarity": 9,
+        "relevance": 9,
+        "depth": 9,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 9,
+        "conciseness": 8,
+        "creativity": 8
+      },
+      "weighted_total": 88.2,
+      "feedback": "The analysis is highly accurate, comprehensive, and well-structured. It provides deep insights and practical applications, making it highly actionable. The presentation is clear and concise, with a good balance of technical details and practical relevance."
+    },
+    {
+      "model": "anthropic/claude-3-haiku",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 8,
+        "clarity": 8,
+        "relevance": 8,
+        "depth": 8,
+        "coherence": 8,
+        "technical_accuracy": 9,
+        "actionability": 8,
+        "conciseness": 9,
+        "creativity": 7
+      },
+      "weighted_total": 82.1,
+      "feedback": "The analysis is accurate and covers the key concepts and technologies well. It is clear and concise, with good technical accuracy. However, it could benefit from more depth and practical applications to enhance actionability and creativity."
+    }
+  ],
+  "judge_model": "qwen/qwen-2.5-72b-instruct",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "Raw PDF (Direct Image Input)"
+}

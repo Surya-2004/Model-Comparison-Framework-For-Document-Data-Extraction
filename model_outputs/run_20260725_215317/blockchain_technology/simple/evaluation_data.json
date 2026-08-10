@@ -1,0 +1,76 @@
+{
+  "evaluations": [
+    {
+      "model": "inclusionai/ling-3.0-flash:free",
+      "scores": {
+        "accuracy": 10,
+        "completeness": 10,
+        "clarity": 10,
+        "relevance": 10,
+        "depth": 10,
+        "coherence": 10,
+        "technical_accuracy": 10,
+        "actionability": 10,
+        "conciseness": 9,
+        "creativity": 10
+      },
+      "weighted_total": 99.2,
+      "feedback": "Exceptional analysis that goes far beyond extraction, providing critical insights, actionable recommendations, and identifying gaps. Perfectly structured with precise technical terminology and no hallucinations. Minor redundancy in tabular vs textual representation slightly affects conciseness."
+    },
+    {
+      "model": "openai/gpt-3.5-turbo",
+      "scores": {
+        "accuracy": 7,
+        "completeness": 6,
+        "clarity": 8,
+        "relevance": 9,
+        "depth": 4,
+        "coherence": 7,
+        "technical_accuracy": 7,
+        "actionability": 4,
+        "conciseness": 7,
+        "creativity": 3
+      },
+      "weighted_total": 63.0,
+      "feedback": "Accurate but extremely high-level summary that omits key details (DPoS examples, private blockchain platforms, quantitative claims) and lacks analytical depth. Clear and relevant but offers no practical guidance or novel synthesis."
+    },
+    {
+      "model": "poolside/laguna-s-2.1:free",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 8,
+        "clarity": 9,
+        "relevance": 10,
+        "depth": 7,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 7,
+        "conciseness": 8,
+        "creativity": 6
+      },
+      "weighted_total": 82.9,
+      "feedback": "Comprehensive and well-structured extraction with good coverage of all document sections, supported by tables and critical analysis. Provides some actionable insights but remains largely descriptive; could benefit from more quantitative rigor and deeper synthesis."
+    },
+    {
+      "model": "poolside/laguna-m.1:free",
+      "scores": {
+        "accuracy": 9,
+        "completeness": 7.5,
+        "clarity": 9,
+        "relevance": 10,
+        "depth": 7,
+        "coherence": 9,
+        "technical_accuracy": 9,
+        "actionability": 7,
+        "conciseness": 8,
+        "creativity": 6
+      },
+      "weighted_total": 82.3,
+      "feedback": "Solid summary with accurate technical details and clear organization, though it omits the initial blockchain overview paragraph in the breakdown. Critical analysis identifies key limitations but actionable recommendations are generic; similar to Model 3 but slightly less complete."
+    }
+  ],
+  "judge_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "success": true,
+  "is_mock": false,
+  "extraction_method": "Simple Text Extraction (pdfplumber)"
+}
